@@ -1,0 +1,562 @@
+name: UK/EU Rail C11 v2 CI, GCC vs Clang/LLVM x86_64/ARM64/Windows Benchmarks & Pages
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+env:
+  RAIL_MAX_STRIPPED_BYTES: "2000000"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "rail-ci-${{ github.ref }}"
+  cancel-in-progress: true
+
+jobs:
+  hygiene:
+    name: v2 16-File STB Hygiene, Trust Boundaries & SVG Validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify 16-File Budget, Trust Boundaries, STB Rules, License & SVGs
+        run: |
+          set -euo pipefail
+          test -f LICENSE
+          test -f README.md
+          test -f AGENTS.md
+          test -f LEDGER.md
+
+          CORE_HEADERS="rail_core.h rail_uk_data.h rail_compliance.h rail_mesh.h rail_storage_pgwire.h rail_storage_sqlite.h rail_rolling_stock.h rail_pci_vault.h rail_payments.h rail_contactless.h rail_http.h rail_wallet.h rail_ui_ssr.h rail_api.h rail_test_bench.h"
+          CORE_FILES="$CORE_HEADERS rail_main.c"
+          CORE_COUNT=$(ls -1 $CORE_FILES | wc -l)
+          echo "v2 Core C files: $CORE_COUNT"
+          test "$CORE_COUNT" -eq 16
+          test ! -f rail_storage.h
+          test ! -f rail_web.h
+
+          # Zero platform/OpenSSL/SQLite/zlib includes in ANY public header section
+          for h in $CORE_HEADERS; do
+            awk '/^#ifdef RAIL_.*_IMPLEMENTATION/{exit} {print}' "$h" > /tmp/pub.h
+            if grep -E '#include[[:space:]]*<(windows|winsock2|openssl/|sqlite3|zlib|sys/epoll)' /tmp/pub.h; then
+              echo "FAIL: forbidden include in public header section of $h"
+              exit 1
+            fi
+          done
+
+          # Structural trust-boundary checks (Tim Sweeney firewall invariants)
+          if grep -En '#include[[:space:]]*<sqlite3\.h>' rail_pci_vault.h rail_storage_pgwire.h rail_http.h rail_wallet.h rail_ui_ssr.h; then
+            echo "FAIL: sqlite3 leaked into non-SQLite module"
+            exit 1
+          fi
+          ZLIB_FILES=$(grep -l '#include[[:space:]]*<zlib\.h>' $CORE_FILES || true)
+          echo "zlib isolated to: $ZLIB_FILES"
+          test "$ZLIB_FILES" = "rail_wallet.h"
+
+          # Zero banned libc calls across all 16 core files
+          if grep -En '\b(strcpy|strcat|sprintf|gets|strtok)\s*\(' $CORE_FILES; then
+            echo "FAIL: banned libc call found"
+            exit 1
+          fi
+
+          python3 -c '
+          import glob, xml.etree.ElementTree as ET
+          svgs = sorted(glob.glob("images/*.svg"))
+          assert len(svgs) >= 6, f"Expected >=6 SVGs, got {len(svgs)}"
+          for s in svgs:
+              ET.parse(s)
+              print("XML_OK:", s)
+          '
+
+  linux-x86_64:
+    name: Linux x86_64 — GCC vs Clang/LLVM (-O3 Auto-Vec + -DRAIL_NO_TESTS 2 MB limit) + -fanalyzer
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install GCC, Clang/LLVM & Dev Libraries
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gcc clang libssl-dev libsqlite3-dev zlib1g-dev
+      - name: Build GCC vs Clang/LLVM (-O3 Auto-Vectorized & Prod -DRAIL_NO_TESTS 2 MB limit Gate)
+        run: |
+          set -euo pipefail
+          WARN="-Wall -Wextra -Werror -Wpedantic -Wshadow -Wconversion -Wsign-conversion -Wcast-qual -Wstrict-prototypes -Wold-style-definition -Wmissing-prototypes -Wvla"
+          # 1. GCC full + core (-DRAIL_NO_3D) + prod (-DRAIL_NO_3D -DRAIL_NO_TESTS) + stack-usage & auto-vec audit
+          gcc -std=c11 -O3 -ftree-vectorize -DRAIL_DEF=static $WARN -fno-common -fstack-protector-strong rail_main.c -o rail_gcc_full -lssl -lcrypto -lsqlite3 -lz -lpthread
+          gcc -std=c11 -O3 -ftree-vectorize -fstack-usage -fopt-info-vec-optimized -DRAIL_DEF=static -DRAIL_NO_3D $WARN -fno-common -fstack-protector-strong rail_main.c -o rail_gcc_core -lssl -lcrypto -lsqlite3 -lz -lpthread 2> vec_gcc_x86.log
+          gcc -std=c11 -O3 -ftree-vectorize -DRAIL_DEF=static -DRAIL_NO_3D -DRAIL_NO_TESTS $WARN -fno-common -fstack-protector-strong rail_main.c -o rail_gcc_prod -lssl -lcrypto -lsqlite3 -lz -lpthread
+          # 2. Clang/LLVM core + prod (-O3 -fvectorize) + auto-vectorization report
+          clang -std=c11 -O3 -fvectorize -Rpass=loop-vectorize -DRAIL_DEF=static -DRAIL_NO_3D $WARN -fno-common -fstack-protector-strong rail_main.c -o rail_clang_core -lssl -lcrypto -lsqlite3 -lz -lpthread 2> vec_clang_x86.log
+          clang -std=c11 -O3 -fvectorize -DRAIL_DEF=static -DRAIL_NO_3D -DRAIL_NO_TESTS $WARN -fno-common -fstack-protector-strong rail_main.c -o rail_clang_prod -lssl -lcrypto -lsqlite3 -lz -lpthread
+
+          cp rail_gcc_core rail_gcc_s && strip --strip-all rail_gcc_s
+          cp rail_gcc_prod rail_gcc_prod_s && strip --strip-all rail_gcc_prod_s
+          cp rail_clang_core rail_clang_s && strip --strip-all rail_clang_s
+          cp rail_clang_prod rail_clang_prod_s && strip --strip-all rail_clang_prod_s
+          GCC_B=$(stat -c%s rail_gcc_s)
+          GCC_PROD_B=$(stat -c%s rail_gcc_prod_s)
+          CLANG_B=$(stat -c%s rail_clang_s)
+          CLANG_PROD_B=$(stat -c%s rail_clang_prod_s)
+          GCC_VEC=$(grep -c "optimized:" vec_gcc_x86.log || true)
+          CLANG_VEC=$(grep -c "vectorized loop" vec_clang_x86.log || true)
+          {
+            echo "x86_64 GCC   core stripped ELF: ${GCC_B} B | prod (-DRAIL_NO_TESTS): ${GCC_PROD_B} B (auto-vec loops: ${GCC_VEC})"
+            size rail_gcc_s rail_gcc_prod_s
+            echo "x86_64 Clang core stripped ELF: ${CLANG_B} B | prod (-DRAIL_NO_TESTS): ${CLANG_PROD_B} B (auto-vec loops: ${CLANG_VEC})"
+            size rail_clang_s rail_clang_prod_s
+            echo ""
+            echo "=== Top 12 Largest C Stack Frames (x86_64 GCC -O3 -fstack-usage) ==="
+            sort -k2 -nr *.su > /tmp/su_sorted.txt
+            head -n 12 /tmp/su_sorted.txt
+          } | tee size-x86_64.txt
+          test "$GCC_PROD_B" -le "$RAIL_MAX_STRIPPED_BYTES"
+          test "$CLANG_PROD_B" -le "$RAIL_MAX_STRIPPED_BYTES"
+          test "$GCC_B" -le "$RAIL_MAX_STRIPPED_BYTES"
+          test "$CLANG_B" -le "$RAIL_MAX_STRIPPED_BYTES"
+          ./rail_gcc_prod --help >/dev/null
+      - name: GCC -fanalyzer Static Analysis Gate (Full & Prod -DRAIL_NO_TESTS)
+        run: |
+          gcc -std=c11 -O2 -fanalyzer \
+            -Werror=analyzer-null-dereference \
+            -Werror=analyzer-use-after-free \
+            -Werror=analyzer-double-free \
+            -Werror=analyzer-malloc-leak \
+            -fsyntax-only rail_main.c
+          gcc -std=c11 -O2 -fanalyzer -DRAIL_NO_3D -DRAIL_NO_TESTS \
+            -Werror=analyzer-null-dereference \
+            -Werror=analyzer-use-after-free \
+            -Werror=analyzer-double-free \
+            -Werror=analyzer-malloc-leak \
+            -fsyntax-only rail_main.c
+      - name: Run --test & Side-by-Side GCC vs Clang/LLVM --bench
+        run: |
+          set -euo pipefail
+          ./rail_gcc_full --test
+          ./rail_gcc_core --test
+          ./rail_clang_core --test
+          ./rail_gcc_core --bench | tee bench-x86_64-gcc.txt
+          grep -q "hot_path_mallocs = 0 (PASS)" bench-x86_64-gcc.txt
+          ./rail_gcc_core --stampede=10000000 | tee stampede-10m-x86_64.txt
+          grep -q "STAMPEDE RESULT: ALL INVARIANTS PASSED" stampede-10m-x86_64.txt
+          ./rail_clang_core --bench | tee bench-x86_64-clang.txt
+          grep -q "hot_path_mallocs = 0 (PASS)" bench-x86_64-clang.txt
+          {
+            echo "### Linux x86_64 — GCC vs Clang/LLVM Binary Sizes, 10M Stampede & Benchmarks"
+            echo '```'
+            cat size-x86_64.txt
+            echo ""
+            echo "=== 10,000,000-Passenger 08:00 Morning Commute Stampede (8 UK DCs, 2,048 Trains) ==="
+            cat stampede-10m-x86_64.txt
+            echo ""
+            echo "=== x86_64 GCC -O3 ==="
+            cat bench-x86_64-gcc.txt
+            echo ""
+            echo "=== x86_64 Clang/LLVM -O3 ==="
+            cat bench-x86_64-clang.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: results-x86_64
+          path: |
+            bench-x86_64-gcc.txt
+            bench-x86_64-clang.txt
+            stampede-10m-x86_64.txt
+            size-x86_64.txt
+
+  linux-arm64:
+    name: Linux ARM64 Native Hardware — GCC vs Clang/LLVM NEON + Sanitizers + Bench
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ARM64 GCC, Clang/LLVM & Dev Libraries
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gcc clang libssl-dev libsqlite3-dev zlib1g-dev
+      - name: Build Native ARM64 (NEON/Crypto, Zero Intrinsics) GCC vs Clang/LLVM + Prod 2 MB limit
+        run: |
+          set -euo pipefail
+          WARN="-Wall -Wextra -Werror -Wpedantic -Wshadow -Wconversion -Wsign-conversion -Wcast-qual -Wstrict-prototypes -Wold-style-definition -Wmissing-prototypes -Wvla"
+          gcc -std=c11 -O3 -march=armv8-a+crypto+simd -ftree-vectorize -fopt-info-vec-optimized -DRAIL_DEF=static -DRAIL_NO_3D $WARN -fno-common -fstack-protector-strong rail_main.c -o rail_arm64_gcc -lssl -lcrypto -lsqlite3 -lz -lpthread 2> vec_gcc_arm.log
+          gcc -std=c11 -O3 -march=armv8-a+crypto+simd -ftree-vectorize -DRAIL_DEF=static -DRAIL_NO_3D -DRAIL_NO_TESTS $WARN -fno-common -fstack-protector-strong rail_main.c -o rail_arm64_gcc_prod -lssl -lcrypto -lsqlite3 -lz -lpthread
+          clang -std=c11 -O3 -march=armv8-a+crypto+simd -fvectorize -Rpass=loop-vectorize -DRAIL_DEF=static -DRAIL_NO_3D $WARN -fno-common -fstack-protector-strong rail_main.c -o rail_arm64_clang -lssl -lcrypto -lsqlite3 -lz -lpthread 2> vec_clang_arm.log
+          clang -std=c11 -O3 -march=armv8-a+crypto+simd -fvectorize -DRAIL_DEF=static -DRAIL_NO_3D -DRAIL_NO_TESTS $WARN -fno-common -fstack-protector-strong rail_main.c -o rail_arm64_clang_prod -lssl -lcrypto -lsqlite3 -lz -lpthread
+
+          cp rail_arm64_gcc rail_arm64_gcc_s && strip --strip-all rail_arm64_gcc_s
+          cp rail_arm64_gcc_prod rail_arm64_gcc_prod_s && strip --strip-all rail_arm64_gcc_prod_s
+          cp rail_arm64_clang rail_arm64_clang_s && strip --strip-all rail_arm64_clang_s
+          cp rail_arm64_clang_prod rail_arm64_clang_prod_s && strip --strip-all rail_arm64_clang_prod_s
+          GB=$(stat -c%s rail_arm64_gcc_s)
+          GPB=$(stat -c%s rail_arm64_gcc_prod_s)
+          CB=$(stat -c%s rail_arm64_clang_s)
+          CPB=$(stat -c%s rail_arm64_clang_prod_s)
+          GV=$(grep -c "optimized:" vec_gcc_arm.log || true)
+          CV=$(grep -c "vectorized loop" vec_clang_arm.log || true)
+          {
+            echo "ARM64 GCC   core stripped ELF: ${GB} B | prod (-DRAIL_NO_TESTS): ${GPB} B (NEON auto-vec loops: ${GV})"
+            size rail_arm64_gcc_s rail_arm64_gcc_prod_s
+            echo "ARM64 Clang core stripped ELF: ${CB} B | prod (-DRAIL_NO_TESTS): ${CPB} B (NEON auto-vec loops: ${CV})"
+            size rail_arm64_clang_s rail_arm64_clang_prod_s
+          } | tee size-arm64.txt
+          test "$GPB" -le "$RAIL_MAX_STRIPPED_BYTES"
+          test "$CPB" -le "$RAIL_MAX_STRIPPED_BYTES"
+          test "$GB" -le "$RAIL_MAX_STRIPPED_BYTES"
+          test "$CB" -le "$RAIL_MAX_STRIPPED_BYTES"
+          ./rail_arm64_gcc_prod --help >/dev/null
+      - name: Run Native ARM64 --test & GCC vs Clang/LLVM --bench (cntvct_el0)
+        run: |
+          set -euo pipefail
+          ./rail_arm64_gcc --test
+          ./rail_arm64_clang --test
+          ./rail_arm64_gcc --bench | tee bench-arm64-gcc.txt
+          grep -q "hot_path_mallocs = 0 (PASS)" bench-arm64-gcc.txt
+          ./rail_arm64_gcc --stampede=10000000 | tee stampede-10m-arm64.txt
+          grep -q "STAMPEDE RESULT: ALL INVARIANTS PASSED" stampede-10m-arm64.txt
+          ./rail_arm64_clang --bench | tee bench-arm64-clang.txt
+          grep -q "hot_path_mallocs = 0 (PASS)" bench-arm64-clang.txt
+          {
+            echo "### Linux ARM64 Native Hardware — GCC vs Clang/LLVM NEON Benchmarks & 10M Stampede"
+            echo '```'
+            cat size-arm64.txt
+            echo ""
+            echo "=== ARM64 Native 10,000,000-Passenger Morning Commute Stampede ==="
+            cat stampede-10m-arm64.txt
+            echo ""
+            echo "=== ARM64 GCC -O3 -march=armv8-a+crypto+simd ==="
+            cat bench-arm64-gcc.txt
+            echo ""
+            echo "=== ARM64 Clang/LLVM -O3 -march=armv8-a+crypto+simd ==="
+            cat bench-arm64-clang.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Native ARM64 Clang ASan+UBSan & TSan (Weak Memory Ordering Gate)
+        run: |
+          set -euo pipefail
+          CFLAGS="-std=c11 -O1 -g -fno-omit-frame-pointer -DRAIL_DEF=static -Wall -Wextra -Werror -Wpedantic -Wshadow -Wconversion -Wsign-conversion -Wcast-qual -Wvla"
+          clang $CFLAGS -fsanitize=address,undefined -fno-sanitize-recover=all rail_main.c -o rail_arm64_san -lssl -lcrypto -lsqlite3 -lz -lpthread
+          ASAN_OPTIONS=detect_leaks=0 ./rail_arm64_san --test
+          clang $CFLAGS -fsanitize=thread rail_main.c -o rail_arm64_tsan -lssl -lcrypto -lsqlite3 -lz -lpthread
+          TSAN_OPTIONS='halt_on_error=1:second_deadlock_stack=1' ./rail_arm64_tsan --test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: results-arm64
+          path: |
+            bench-arm64-gcc.txt
+            bench-arm64-clang.txt
+            stampede-10m-arm64.txt
+            size-arm64.txt
+
+  sanitizers-x86_64:
+    name: Linux x86_64 Clang ASan + UBSan + TSan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Clang & Libraries
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends clang libssl-dev libsqlite3-dev zlib1g-dev
+      - name: Build & Run ASan+UBSan and TSan
+        run: |
+          set -euo pipefail
+          CFLAGS="-std=c11 -O1 -g -fno-omit-frame-pointer -DRAIL_DEF=static -Wall -Wextra -Werror -Wpedantic -Wshadow -Wconversion -Wsign-conversion -Wcast-qual -Wstrict-prototypes -Wold-style-definition -Wmissing-prototypes -Wvla"
+          clang $CFLAGS -fsanitize=address,undefined -fno-sanitize-recover=all rail_main.c -o rail_san -lssl -lcrypto -lsqlite3 -lz -lpthread
+          ASAN_OPTIONS=detect_leaks=0 setarch x86_64 -R ./rail_san --test
+          clang $CFLAGS -fsanitize=thread rail_main.c -o rail_tsan -lssl -lcrypto -lsqlite3 -lz -lpthread
+          TSAN_OPTIONS='halt_on_error=1:second_deadlock_stack=1' setarch x86_64 -R ./rail_tsan --test
+
+  windows-ucrt64:
+    name: Windows x86_64 MSYS2 UCRT64 GCC — Test, Prod 2 MB limit & Benchmark
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: false
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-openssl
+            mingw-w64-ucrt-x86_64-sqlite3
+            mingw-w64-ucrt-x86_64-zlib
+      - name: Build, Test, Prod Size & Benchmark Windows PE Binary
+        run: |
+          set -euo pipefail
+          WARN="-Wall -Wextra -Werror -Wpedantic -Wshadow -Wconversion -Wsign-conversion -Wcast-qual -Wvla -fno-common -fstack-protector-strong"
+          gcc -std=c11 -O3 -march=native -DRAIL_DEF=static -DRAIL_NO_3D $WARN rail_main.c -o rail.exe -lssl -lcrypto -lsqlite3 -lws2_32 -lbcrypt -lz
+          gcc -std=c11 -O3 -march=native -DRAIL_DEF=static -DRAIL_NO_3D -DRAIL_NO_TESTS $WARN rail_main.c -o rail_prod.exe -lssl -lcrypto -lsqlite3 -lws2_32 -lbcrypt -lz
+          cp rail.exe rail_s.exe && strip --strip-all rail_s.exe
+          cp rail_prod.exe rail_prod_s.exe && strip --strip-all rail_prod_s.exe
+          echo "Windows UCRT64 GCC core stripped PE: $(stat -c%s rail_s.exe) B | prod (-DRAIL_NO_TESTS): $(stat -c%s rail_prod_s.exe) B" | tee size-windows.txt
+          size rail_s.exe rail_prod_s.exe | tee -a size-windows.txt
+          test "$(stat -c%s rail_s.exe)" -le "$RAIL_MAX_STRIPPED_BYTES"
+          test "$(stat -c%s rail_prod_s.exe)" -le "$RAIL_MAX_STRIPPED_BYTES"
+          ./rail_prod.exe --help >/dev/null
+          ./rail.exe --test
+          ./rail.exe --bench | tee bench-windows-gcc.txt
+          grep -q "hot_path_mallocs = 0 (PASS)" bench-windows-gcc.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: results-windows
+          path: |
+            bench-windows-gcc.txt
+            size-windows.txt
+
+  chaos-8dc:
+    name: Live 8-Container UK DC mTLS 1.3 Dual-Blackout Chaos Drill (Prod -DRAIL_NO_TESTS Binary)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Slim Multi-Stage Debian Prod Runtime Image (<110 MB)
+        run: |
+          cat <<'EOF' > /tmp/Dockerfile.rail
+          FROM debian:bookworm-slim AS builder
+          RUN apt-get update && apt-get install -y --no-install-recommends gcc libc6-dev libssl-dev libsqlite3-dev zlib1g-dev && rm -rf /var/lib/apt/lists/*
+          WORKDIR /src
+          COPY rail_*.h rail_main.c ./
+          RUN gcc -std=c11 -O3 -ftree-vectorize -DRAIL_DEF=static -DRAIL_NO_3D -DRAIL_NO_TESTS \
+              -Wall -Wextra -Werror -Wpedantic -Wshadow -Wconversion -Wsign-conversion -Wcast-qual -Wvla \
+              -fno-common -fstack-protector-strong rail_main.c -o /rail -lssl -lcrypto -lsqlite3 -lz -lpthread \
+              && strip --strip-all /rail
+          FROM debian:bookworm-slim
+          RUN apt-get update && apt-get install -y --no-install-recommends libssl3 libsqlite3-0 zlib1g ca-certificates && rm -rf /var/lib/apt/lists/*
+          COPY --from=builder /rail /usr/local/bin/rail
+          ENTRYPOINT ["/usr/local/bin/rail"]
+          EOF
+          docker build -t uk-rail-c11:ci -f /tmp/Dockerfile.rail .
+          docker images uk-rail-c11:ci --format "Image: {{.Repository}}:{{.Tag}} Size: {{.Size}}" | tee stats-8dc.txt
+      - name: Run 8-DC mTLS 1.3 Steady State, Dual-DC Blackout & Auto-Recovery
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' | tee -a stats-8dc.txt
+          import concurrent.futures, json, subprocess, sys, time, urllib.request
+          NET = "rail-uk-mesh-ci"
+          NAMES = ["rail-dc3-man","rail-dc4-bhx","rail-dc5-brs","rail-dc6-edb","rail-dc7-lds","rail-dc8-ncl","rail-dc1-lone","rail-dc2-lonw"]
+          PEERS = "shard:101:2:rail-dc3-man:9401,shard:102:3:rail-dc4-bhx:9402,shard:103:4:rail-dc5-brs:9403,shard:104:5:rail-dc6-edb:9404,payment:201:6:rail-dc7-lds:9451,payment:202:7:rail-dc8-ncl:9452"
+          def run(c, check=True):
+              r = subprocess.run(c, capture_output=True, text=True)
+              if check and r.returncode != 0:
+                  print(r.stdout, r.stderr, file=sys.stderr); sys.exit(1)
+              return r
+          def req(url, method="GET", body=None):
+              t0 = time.perf_counter()
+              d = body.encode() if body else None
+              h = {"Content-Type":"application/json"} if body else {}
+              with urllib.request.urlopen(urllib.request.Request(url, data=d, headers=h, method=method), timeout=5) as r:
+                  return r.status, {k.lower():v for k,v in r.headers.items()}, r.read().decode(), (time.perf_counter()-t0)*1000.0
+          def burst(n, forbid=(), mixed=True):
+              phase = "blackout" if forbid else "steady"
+              routes = [("KGX","EDB"),("EUS","MAN"),("PAD","BRI"),("EUS","GLC"),("KGX","YRK"),("PAD","EXD")]
+              # Resolve the scheduled service before timing the burst. Multiple
+              # journeys can share one corridor, so the loop index is not a train ID.
+              services = {}
+              for f, t in routes:
+                  _, _, data, _ = req(f"http://127.0.0.1:18081/api/v1/search?from={f}&to={t}&date=2026-07-01&time=0800")
+                  services[f,t] = json.loads(data)["itineraries"][0]["route_train_date"]
+              def one(i):
+                  f, t = routes[i % len(routes)]
+                  p = 18081 if (i % 2 == 0) else 18082
+                  if mixed and (i % 5 == 0):
+                      rtd = services[f,t]
+                      st, h, _, ms = req(f"http://127.0.0.1:{p}/api/v1/trains/seats?rtd={rtd}")
+                      peer = h.get("x-rail-mesh-peer","")
+                      assert st == 200 and peer.startswith("node-10") and peer not in forbid, f"bad seats {st} {peer}"
+                  elif mixed and (i % 7 == 0):
+                      body = json.dumps({"from": f, "to": t, "date": "2026-07-01", "time": "0800",
+                                         "rtd": services[f,t], "name": f"Commuter {phase} {i}", "email": f"{phase}{i}@ukrail.test"})
+                      st, h, _, ms = req(f"http://127.0.0.1:{p}/api/v1/bookings", method="POST", body=body)
+                      peer = h.get("x-rail-mesh-peer","")
+                      assert st == 201 and peer.startswith("node-10") and peer not in forbid, f"bad book {st} {peer}"
+                  else:
+                      st, h, _, ms = req(f"http://127.0.0.1:{p}/api/v1/search?from={f}&to={t}")
+                      peer = h.get("x-rail-mesh-peer","")
+                      assert st == 200 and peer.startswith("node-10") and peer not in forbid, f"bad {st} {peer}"
+                  return ms
+              with concurrent.futures.ThreadPoolExecutor(max_workers=16) as ex:
+                  lats = sorted(ex.map(one, range(n)))
+              return lats[int(n*0.50)], lats[int(n*0.95)], lats[int(n*0.99)]
+          try:
+              run(["docker","network","create",NET])
+              for n, args in [
+                  ("rail-dc3-man", ["--role=shard","--bind=0.0.0.0","--rpc-port=9401","--node-id=101","--az=2","--db=/tmp/man.db","--dev"]),
+                  ("rail-dc4-bhx", ["--role=shard","--bind=0.0.0.0","--rpc-port=9402","--node-id=102","--az=3","--db=/tmp/bhx.db","--dev"]),
+                  ("rail-dc5-brs", ["--role=shard","--bind=0.0.0.0","--rpc-port=9403","--node-id=103","--az=4","--db=/tmp/brs.db","--dev"]),
+                  ("rail-dc6-edb", ["--role=shard","--bind=0.0.0.0","--rpc-port=9404","--node-id=104","--az=5","--db=/tmp/edb.db","--dev"]),
+                  ("rail-dc7-lds", ["--role=payment","--bind=0.0.0.0","--rpc-port=9451","--node-id=201","--az=6","--db=/tmp/lds.db","--dev"]),
+                  ("rail-dc8-ncl", ["--role=payment","--bind=0.0.0.0","--rpc-port=9452","--node-id=202","--az=7","--db=/tmp/ncl.db","--dev"]),
+              ]:
+                  run(["docker","run","-d","--name",n,"--network",NET,"--cpus=1","--memory=4g","uk-rail-c11:ci"]+args)
+              time.sleep(1.0)
+              for n, p, nid, az in [("rail-dc1-lone","18081","1","0"),("rail-dc2-lonw","18082","2","1")]:
+                  run(["docker","run","-d","--name",n,"--network",NET,"--cpus=1","--memory=4g","-p",f"127.0.0.1:{p}:8080","uk-rail-c11:ci","--role=edge","--bind=0.0.0.0","--port=8080",f"--node-id={nid}",f"--az={az}",f"--peers={PEERS}","--dev"])
+              for _ in range(40):
+                  try:
+                      _, _, b1, _ = req("http://127.0.0.1:18081/api/v1/cluster/status")
+                      _, _, b2, _ = req("http://127.0.0.1:18082/api/v1/cluster/status")
+                      a1 = sum(1 for x in json.loads(b1).get("peers",[]) if x["state"]=="ALIVE" and x["node_id"]>=100)
+                      a2 = sum(1 for x in json.loads(b2).get("peers",[]) if x["state"]=="ALIVE" and x["node_id"]>=100)
+                      if a1 == 6 and a2 == 6: break
+                  except Exception: pass
+                  time.sleep(0.5)
+              else:
+                  for nm in ("rail-dc1-lone","rail-dc2-lonw"):
+                      print(f"=== {nm} logs ===", run(["docker","logs",nm], check=False).stdout, file=sys.stderr)
+                  sys.exit("Cluster did not converge to 6/6 ALIVE on BOTH Edge gateways")
+              p50, p95, p99 = burst(160)
+              print(f"Steady 8-DC Morning Rush Burst (160 mixed search/seats/bookings, 0 drops): p50={p50:.2f}ms p95={p95:.2f}ms p99={p99:.2f}ms")
+              # Spawn 9th isolated load-generator container on rail-uk-mesh-ci spraying randomized concurrent traffic across BOTH Edges
+              lg_py = (
+                  "import concurrent.futures, urllib.request; "
+                  "edges=['rail-dc1-lone','rail-dc2-lonw']; "
+                  "routes=[('KGX','EDB'),('EUS','MAN'),('PAD','BRI'),('KGX','YRK')]; "
+                  "hit=lambda i: urllib.request.urlopen('http://'+edges[i%2]+':8080/api/v1/search?from='+routes[i%4][0]+'&to='+routes[i%4][1], timeout=5).status; "
+                  "res=list(concurrent.futures.ThreadPoolExecutor(16).map(hit, range(160))); "
+                  "assert all(s==200 for s in res); "
+                  "print('9th LoadGen Container (rail-dc9-loadgen): 160/160 HTTP 200 across LON-E + LON-W')"
+              )
+              r_lg = run(["docker","run","--rm","--name","rail-dc9-loadgen","--network",NET,"python:3.12-slim","python3","-c",lg_py])
+              print(r_lg.stdout.strip())
+              run(["docker","pause","rail-dc3-man","rail-dc7-lds"])
+              for _ in range(25):
+                  time.sleep(0.5)
+                  for port in (18081, 18082):
+                      _, _, b, _ = req(f"http://127.0.0.1:{port}/api/v1/cluster/status")
+                      dead = {x["node_id"] for x in json.loads(b)["peers"] if x["state"]=="DEAD"}
+                      if not {101, 201} <= dead: break
+                  else:
+                      break
+              else:
+                  sys.exit("SWIM did not detect dual blackout")
+              bp50, bp95, bp99 = burst(120, forbid=("node-101","node-201"))
+              print(f"Dual-DC Blackout Morning Burst (120 mixed mTLS txns, 0 drops): p50={bp50:.2f}ms p95={bp95:.2f}ms p99={bp99:.2f}ms")
+              st, h, _, _ = req("http://127.0.0.1:18081/api/v1/settlement/tocs")
+              assert st==200 and h.get("x-rail-mesh-peer","")=="node-202"
+              run(["docker","unpause","rail-dc3-man","rail-dc7-lds"])
+              for _ in range(25):
+                  time.sleep(0.5)
+                  _, _, b, _ = req("http://127.0.0.1:18081/api/v1/cluster/status")
+                  if sum(1 for x in json.loads(b).get("peers",[]) if x["state"]=="ALIVE" and x["node_id"]>=100)==6: break
+              else:
+                  sys.exit("SWIM did not auto-recover")
+              print(run(["docker","stats","--no-stream","--format","table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}"]+NAMES).stdout)
+              print("CI 9-CONTAINER (8-DC + LOADGEN) CHAOS DRILL: PASS (440/440 txns, 0 drops)")
+          finally:
+              run(["docker","rm","-f"]+NAMES, check=False)
+              run(["docker","network","rm",NET], check=False)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: results-8dc
+          path: stats-8dc.txt
+
+  pages:
+    name: Publish Live GCC vs Clang/LLVM (x86_64 / ARM64 / Windows) Pages Dashboard
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [hygiene, linux-x86_64, linux-arm64, sanitizers-x86_64, windows-ucrt64, chaos-8dc]
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Generate Static GitHub Pages Benchmark Dashboard
+        run: |
+          mkdir -p site/images
+          cp images/*.svg images/*.png images/*.mp4 site/images/
+          python3 - <<'PY'
+          import html, os
+          def rd(p):
+              return open(p, encoding="utf-8", errors="replace").read().strip() if os.path.exists(p) else "(unavailable)"
+          sha = os.environ.get("GITHUB_SHA", "")[:10]
+          sx  = html.escape(rd("artifacts/results-x86_64/size-x86_64.txt"))
+          stx = html.escape(rd("artifacts/results-x86_64/stampede-10m-x86_64.txt"))
+          bxg = html.escape(rd("artifacts/results-x86_64/bench-x86_64-gcc.txt"))
+          bxc = html.escape(rd("artifacts/results-x86_64/bench-x86_64-clang.txt"))
+          sa  = html.escape(rd("artifacts/results-arm64/size-arm64.txt"))
+          sta = html.escape(rd("artifacts/results-arm64/stampede-10m-arm64.txt"))
+          bag = html.escape(rd("artifacts/results-arm64/bench-arm64-gcc.txt"))
+          bac = html.escape(rd("artifacts/results-arm64/bench-arm64-clang.txt"))
+          sw  = html.escape(rd("artifacts/results-windows/size-windows.txt"))
+          bwg = html.escape(rd("artifacts/results-windows/bench-windows-gcc.txt"))
+          c8  = html.escape(rd("artifacts/results-8dc/stats-8dc.txt"))
+          def tour(anchor, name, duration, slug, poster):
+              players = []
+              for layout, suffix in (("phone", "-portrait"), ("desktop", "")):
+                  players.append(f'<video class="{layout}" aria-label="{name} on {layout}" controls playsinline preload="none" '
+                                 f'poster="images/preview-{poster}{suffix}.png" src="images/{slug}-guide{suffix}.mp4"></video>')
+              return f"""<section class="vcard" id="{anchor}">
+              <h3>{name} · {duration}</h3>
+              {''.join(players)}
+              <a href="images/{slug}-guide-portrait.mp4">Phone video</a> · <a href="images/{slug}-guide.mp4">Desktop video</a>
+              </section>"""
+          doc = f"""<!doctype html>
+          <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+          <title>UK/EU National Rail Platform v2.2 — Live Pure-C11 CI Benchmarks</title>
+          <style>
+          body{{margin:0;background:#ffffff;color:#0b0c0c;font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;line-height:1.55}}
+          header{{background:#0b0c0c;color:#ffffff;border-bottom:6px solid #1d70b8;padding:16px 20px}}
+          header .inner{{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}}
+          header h1{{margin:0;font-size:20px;color:#ffffff}}
+          main{{max-width:1180px;margin:0 auto;padding:24px 20px 60px}}
+          h2{{color:#0b0c0c;border-bottom:2px solid #b1b4b6;padding-bottom:6px;margin-top:32px}}
+          h3{{color:#0b0c0c;margin-top:20px}}
+          .badge{{display:inline-block;padding:3px 10px;background:#d2e2f1;color:#144e81;font:700 12px ui-monospace,Consolas,monospace;margin:0 8px 6px 0}}
+          .note{{background:#f3f2f1;border-left:5px solid #1d70b8;padding:12px 16px;margin:16px 0;font-size:14px}}
+          pre{{background:#f3f2f1;border:1px solid #b1b4b6;padding:14px;overflow-x:auto;font:12px/1.45 ui-monospace,Consolas,monospace;color:#0b0c0c}}
+          img,video{{max-width:100%;height:auto;margin:12px 0;border:1px solid #b1b4b6;display:block}}
+          .videos{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:18px;margin:16px 0}}
+          .vcard{{background:#f3f2f1;border:1px solid #b1b4b6;padding:12px;min-width:0}}
+          .vcard video{{width:100%;box-sizing:border-box;aspect-ratio:16/9;background:white}}
+          .vcard .phone{{display:none;aspect-ratio:9/16}}
+          .vcard:target{{outline:3px solid #1d70b8;scroll-margin-top:16px}}
+          .vcard a{{color:#1d70b8;text-underline-offset:.15em}}
+          @media(max-width:640px){{.vcard .phone{{display:block}}.vcard .desktop{{display:none}}.videos{{max-width:400px;margin-inline:auto}}}}
+          .vcard h3{{margin:0 0 8px;font-size:15px}}
+          </style></head><body>
+          <header><div class="inner"><h1>UK/EU National Rail Platform v2.2 — Live Pure-C11 Multi-Compiler Benchmarks &amp; 10M Stampede</h1><span>Commit {html.escape(sha)}</span></div></header>
+          <main>
+          <p><span class="badge">16 Auditable C11 Files</span><span class="badge">2,595 Official GB Stations (OGL v3.0)</span><span class="badge">Stripped binary limit 2 MB</span><span class="badge">10M-Pax Stampede PASS</span><span class="badge">ASan + UBSan + TSan PASS</span><span class="badge">9-Container Chaos PASS</span></p>
+          <div class="note"><strong>Independent Project Disclaimer:</strong> This BUSL-1.1 source-available project (free for non-production audit &amp; benchmarking; negotiated perpetual commercial/public-sector licences available) is inspired solely by the publicly documented software engineering philosophies of John Carmack, Linus Torvalds, Tim Sweeney, and Sean Barrett. None of them had any involvement in, review of, or endorsement of this project.</div>
+          <h2>Watch the demo</h2>
+          <p>Services, payments and claims are simulated. Tickets and Wallet files are <strong>NOT VALID FOR TRAVEL</strong>.</p>
+          <div class="videos">
+            {tour("passenger", "Passenger booking", "1:00", "passenger-ui", "passenger-ui")}
+            {tour("operator", "Operator controls", "0:42", "operator-portal", "operator-portal")}
+            {tour("committee", "Select Committee oversight", "0:36", "gov-select-committee", "gov-oversight")}
+          </div>
+          <h2>Architecture &amp; Verified UK National Rail Network</h2>
+          <img src="images/architecture-8dc.svg" alt="8-UK-DC Architecture and 16-File STB DAG">
+          <img src="images/uk-rail-network.svg" alt="UK National Rail Network">
+          <h2>1. 10,000,000-Passenger 08:00 Morning Commute Stampede (x86_64 &amp; Native ARM64)</h2>
+          <h3>Linux x86_64 — 10M Commuters Across 8 UK DCs &amp; 2,048 Active Morning Trains</h3><pre>{stx}</pre>
+          <h3>Native ARM64 — 10M Commuters Across 8 UK DCs &amp; 2,048 Active Morning Trains</h3><pre>{sta}</pre>
+          <h2>2. Linux x86_64 — GCC vs Clang/LLVM (-O3 Auto-Vectorized &amp; -DRAIL_NO_TESTS)</h2>
+          <pre>{sx}</pre>
+          <h3>Linux x86_64 GCC -O3</h3><pre>{bxg}</pre>
+          <h3>Linux x86_64 Clang/LLVM -O3</h3><pre>{bxc}</pre>
+          <h2>3. Linux ARM64 Native Hardware — GCC vs Clang/LLVM NEON (-march=armv8-a+crypto+simd)</h2>
+          <pre>{sa}</pre>
+          <h3>ARM64 GCC -O3 NEON</h3><pre>{bag}</pre>
+          <h3>ARM64 Clang/LLVM -O3 NEON</h3><pre>{bac}</pre>
+          <h2>4. Windows x86_64 MSYS2 UCRT64 GCC -O3</h2>
+          <pre>{sw}\n\n{bwg}</pre>
+          <h2>5. Live 9-Container (8 UK DCs + LoadGen) Dual-Blackout Chaos Drill</h2>
+          <img src="images/github-8dc-chaos.svg" alt="8-DC Chaos Proof on GitHub Actions">
+          <pre>{c8}</pre>
+          <h2>6. UK Parliamentary Select Committee 3FA Oversight &amp; Privacy Firewalls</h2>
+          <img src="images/gov-select-committee-dashboard.svg" alt="UK Parliamentary Select Committee 3FA Oversight Dashboard">
+          <img src="images/privacy-money-firewalls.svg" alt="Privacy and Money Firewalls">
+          </main></body></html>"""
+          open("site/index.html", "w", encoding="utf-8").write(doc)
+          PY
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4

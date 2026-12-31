@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 540" width="1120" height="540">
+  <defs>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d70b8"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#00703c"/>
+    </marker>
+    <marker id="arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b55200"/>
+    </marker>
+  </defs>
+
+  <!-- Pure White GOV.UK Canvas -->
+  <rect width="1120" height="540" fill="#ffffff" stroke="#b1b4b6" stroke-width="1.5"/>
+
+  <!-- GOV.UK Masthead -->
+  <rect x="0" y="0" width="1120" height="52" fill="#0b0c0c"/>
+  <rect x="0" y="52" width="1120" height="6" fill="#1d70b8"/>
+  <g stroke="#ffffff" stroke-width="2.2" fill="none" stroke-linecap="square" transform="translate(24,16)">
+    <line x1="0" y1="6" x2="26" y2="6"/>
+    <line x1="0" y1="14" x2="26" y2="14"/>
+    <polyline points="8,1 18,6 8,14 18,19"/>
+  </g>
+  <text x="64" y="32" fill="#ffffff" font-family="system-ui,-apple-system,Segoe UI,Arial,sans-serif" font-size="17" font-weight="700">Hard Security, Money Conservation &amp; GDPR / PCI-DSS Privacy Firewalls</text>
+  <text x="1096" y="32" text-anchor="end" fill="#f6d7d2" font-family="ui-monospace,Consolas,monospace" font-size="11.5" font-weight="700">Compile-Time Zero-PII Structs · Always-On RAIL_CHECK</text>
+
+  <!-- ZONE 1: Passenger & GDPR Crypto-Shredding -->
+  <rect x="24" y="74" width="332" height="444" fill="#f3f2f1" stroke="#1d70b8" stroke-width="1.5"/>
+  <rect x="24" y="74" width="332" height="4" fill="#1d70b8"/>
+  <text x="42" y="98" fill="#144e81" font-family="ui-monospace,Consolas,monospace" font-size="11.5" font-weight="700">ZONE 1 — PASSENGER &amp; GDPR VAULT</text>
+  <text x="42" y="116" fill="#505a5f" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="11">EU/UK GDPR + DUAA 2025 + EAA WCAG 2.2 AA</text>
+
+  <rect x="42" y="132" width="296" height="86" fill="#ffffff" stroke="#b1b4b6"/>
+  <text x="56" y="152" fill="#0b0c0c" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="12" font-weight="700">3-Tier AES-256-GCM Key Hierarchy</text>
+  <text x="56" y="171" fill="#1d70b8" font-family="ui-monospace,Consolas,monospace" font-size="10.2" font-weight="700">Root KEK -&gt; Per-Subject DEK -&gt; PII</text>
+  <text x="56" y="188" fill="#505a5f" font-family="ui-monospace,Consolas,monospace" font-size="10">Art. 17 Erase: DELETE DEK + Tombstone</text>
+  <text x="56" y="205" fill="#00703c" font-family="ui-monospace,Consolas,monospace" font-size="10" font-weight="700">6-10y tax ledger survives intact!</text>
+
+  <rect x="42" y="232" width="296" height="82" fill="#ffffff" stroke="#b1b4b6"/>
+  <text x="56" y="252" fill="#0b0c0c" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="12" font-weight="700">Zero-Retention Art. 9 Safeguards</text>
+  <text x="56" y="271" fill="#505a5f" font-family="ui-monospace,Consolas,monospace" font-size="10">Disabled Railcard: signed proof only</text>
+  <text x="56" y="288" fill="#505a5f" font-family="ui-monospace,Consolas,monospace" font-size="10">PRM Assist: ephemeral ramp token</text>
+  <text x="56" y="305" fill="#00703c" font-family="ui-monospace,Consolas,monospace" font-size="10" font-weight="700">0 medical/disability fields stored</text>
+
+  <rect x="42" y="328" width="296" height="82" fill="#ffffff" stroke="#b1b4b6"/>
+  <text x="56" y="348" fill="#0b0c0c" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="12" font-weight="700">Mobile App, Rural GPS &amp; Wallets</text>
+  <text x="56" y="367" fill="#505a5f" font-family="ui-monospace,Consolas,monospace" font-size="10">Keyed email_hmac (no raw email index)</text>
+  <text x="56" y="384" fill="#505a5f" font-family="ui-monospace,Consolas,monospace" font-size="10">Rural GPS Be-Out: zero-PAN HKDF PAR</text>
+  <text x="56" y="401" fill="#00703c" font-family="ui-monospace,Consolas,monospace" font-size="10" font-weight="700">Apple .pkpass ZIP + Google JWT</text>
+
+  <rect x="42" y="424" width="296" height="76" fill="#cce2d8" stroke="#00703c"/>
+  <text x="56" y="445" fill="#005a30" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="12" font-weight="700">Station Gateline Safety (RSSB)</text>
+  <text x="56" y="464" fill="#0b0c0c" font-family="ui-monospace,Consolas,monospace" font-size="10">Hotlist denies ENTRY, ALWAYS allows EXIT</text>
+  <text x="56" y="481" fill="#005a30" font-family="ui-monospace,Consolas,monospace" font-size="10" font-weight="700">64B Offline MCT verify: 376 ns (no WAN)</text>
+
+  <!-- ZONE 2: Isolated PCI-DSS v4.0.1 CDE & Double-Entry Ledger -->
+  <rect x="394" y="74" width="332" height="444" fill="#f3f2f1" stroke="#b55200" stroke-width="1.5"/>
+  <rect x="394" y="74" width="332" height="4" fill="#f47738"/>
+  <text x="412" y="98" fill="#943f00" font-family="ui-monospace,Consolas,monospace" font-size="11.5" font-weight="700">ZONE 2 — ISOLATED PCI-DSS v4.0.1 CDE</text>
+  <text x="412" y="116" fill="#505a5f" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="11">Zero Raw PAN / CVV Outside --role=payment</text>
+
+  <rect x="412" y="132" width="296" height="86" fill="#ffffff" stroke="#b1b4b6"/>
+  <text x="426" y="152" fill="#0b0c0c" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="12" font-weight="700">VTS / MDES Token Vault (824 LOC)</text>
+  <text x="426" y="171" fill="#943f00" font-family="ui-monospace,Consolas,monospace" font-size="10.2" font-weight="700">PAN/CVV wiped via rail_secure_zero()</text>
+  <text x="426" y="188" fill="#505a5f" font-family="ui-monospace,Consolas,monospace" font-size="10">CVV NEVER persisted to RAM or disk</text>
+  <text x="426" y="205" fill="#00703c" font-family="ui-monospace,Consolas,monospace" font-size="10" font-weight="700">Keyed PAR HMAC links contactless taps</text>
+
+  <rect x="412" y="232" width="296" height="82" fill="#ffffff" stroke="#b1b4b6"/>
+  <text x="426" y="252" fill="#0b0c0c" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="12" font-weight="700">4-PSP Zero-Double-Charge Engine</text>
+  <text x="426" y="271" fill="#505a5f" font-family="ui-monospace,Consolas,monospace" font-size="10">Worldpay · Adyen · Checkout · Stripe</text>
+  <text x="426" y="288" fill="#505a5f" font-family="ui-monospace,Consolas,monospace" font-size="10">400ms timeout -&gt; reconcile_void fence</text>
+  <text x="426" y="305" fill="#00703c" font-family="ui-monospace,Consolas,monospace" font-size="10" font-weight="700">PSD2 3DS2 + RTS Art. 12 transit exempt</text>
+
+  <rect x="412" y="328" width="296" height="82" fill="#ffffff" stroke="#b1b4b6"/>
+  <text x="426" y="348" fill="#0b0c0c" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="12" font-weight="700">Checked int64_t Double-Entry Ledger</text>
+  <text x="426" y="367" fill="#1d70b8" font-family="ui-monospace,Consolas,monospace" font-size="10.2" font-weight="700">RAIL_CHECK(SUM(debits)==SUM(credits))</text>
+  <text x="426" y="384" fill="#505a5f" font-family="ui-monospace,Consolas,monospace" font-size="10">Hamilton ORCATS: SUM(attr)==gross_p</text>
+  <text x="426" y="401" fill="#00703c" font-family="ui-monospace,Consolas,monospace" font-size="10" font-weight="700">GBP pence &amp; EUR cents strictly isolated</text>
+
+  <rect x="412" y="424" width="296" height="76" fill="#fff7bf" stroke="#b55200"/>
+  <text x="426" y="445" fill="#594d00" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="12" font-weight="700">Tamper-Evident Audit + Epoch Stamp</text>
+  <text x="426" y="464" fill="#0b0c0c" font-family="ui-monospace,Consolas,monospace" font-size="10">SHA-256 hash-chained + HMAC audit_log</text>
+  <text x="426" y="481" fill="#594d00" font-family="ui-monospace,Consolas,monospace" font-size="10" font-weight="700">epoch_sha256 pins tariff/ORCATS rules</text>
+
+  <!-- ZONE 3: Zero-PII Operator & 3FA Parliamentary Select Committee -->
+  <rect x="764" y="74" width="332" height="444" fill="#f3f2f1" stroke="#00703c" stroke-width="1.5"/>
+  <rect x="764" y="74" width="332" height="4" fill="#00703c"/>
+  <text x="782" y="98" fill="#005a30" font-family="ui-monospace,Consolas,monospace" font-size="11.5" font-weight="700">ZONE 3 — ZERO-PII OVERSIGHT FIREWALL</text>
+  <text x="782" y="116" fill="#505a5f" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="11">Structurally Impossible to Leak Citizen PII</text>
+
+  <rect x="782" y="132" width="296" height="104" fill="#ffffff" stroke="#1d70b8" stroke-width="1.2"/>
+  <text x="796" y="152" fill="#1d70b8" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="12" font-weight="700">Operator &amp; Railway Owner (/operator)</text>
+  <text x="796" y="171" fill="#0b0c0c" font-family="ui-monospace,Consolas,monospace" font-size="10" font-weight="700">2FA: PBKDF2-SHA256 + RFC 6238 TOTP</text>
+  <text x="796" y="188" fill="#505a5f" font-family="ui-monospace,Consolas,monospace" font-size="10">Tenant isolation: GR != GW != NR != H1</text>
+  <text x="796" y="205" fill="#505a5f" font-family="ui-monospace,Consolas,monospace" font-size="10">Route Editor · Consist-Swap · War-Room</text>
+  <text x="796" y="222" fill="#00703c" font-family="ui-monospace,Consolas,monospace" font-size="10" font-weight="700">Zero subject_id/name/email/PAN in struct</text>
+
+  <rect x="782" y="250" width="296" height="134" fill="#ffffff" stroke="#00703c" stroke-width="1.4"/>
+  <text x="796" y="270" fill="#005a30" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="12" font-weight="700">UK Parliament Select Committee (/gov)</text>
+  <text x="796" y="289" fill="#0b0c0c" font-family="ui-monospace,Consolas,monospace" font-size="10" font-weight="700">3FA: PBKDF2 + TOTP + 60s HW-Key Proof</text>
+  <text x="796" y="306" fill="#505a5f" font-family="ui-monospace,Consolas,monospace" font-size="10">15m idle / 2h cap · Replay-ring burned</text>
+  <text x="796" y="323" fill="#505a5f" font-family="ui-monospace,Consolas,monospace" font-size="10">National p/mile · TOC vs NR · ORR PPM</text>
+  <text x="796" y="340" fill="#505a5f" font-family="ui-monospace,Consolas,monospace" font-size="10">CO2 saved · CSV-safe Hansard export</text>
+  <text x="796" y="357" fill="#d4351c" font-family="ui-monospace,Consolas,monospace" font-size="10" font-weight="700">403 READ_ONLY_OVERSIGHT on all writes</text>
+  <text x="796" y="373" fill="#00703c" font-family="ui-monospace,Consolas,monospace" font-size="10">Every query logged in SHA-256 audit_log</text>
+
+  <rect x="782" y="398" width="296" height="102" fill="#f6d7d2" stroke="#d4351c" stroke-width="1.4"/>
+  <text x="796" y="419" fill="#942514" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="12" font-weight="700">Hard Privacy &amp; Small-Cell Barriers</text>
+  <text x="796" y="438" fill="#0b0c0c" font-family="ui-monospace,Consolas,monospace" font-size="10.2" font-weight="700">Op/Gov cookie -&gt; /gdpr/* = 403 BLOCKED</text>
+  <text x="796" y="456" fill="#942514" font-family="ui-monospace,Consolas,monospace" font-size="10">General small-cell suppression: k &gt;= 10</text>
+  <text x="796" y="474" fill="#942514" font-family="ui-monospace,Consolas,monospace" font-size="10">Art. 9 Disabled Railcard:      k &gt;= 25</text>
+  <text x="796" y="490" fill="#505a5f" font-family="ui-monospace,Consolas,monospace" font-size="9.5">HKDF domain-separated 2FA vs 3FA keys</text>
+
+  <!-- Firewall Arrows Between Zones -->
+  <line x1="356" y1="176" x2="394" y2="176" stroke="#b55200" stroke-width="2" marker-end="url(#arr-a)"/>
+  <text x="375" y="166" text-anchor="middle" fill="#943f00" font-family="ui-monospace,Consolas,monospace" font-size="8.8" font-weight="700">Token</text>
+
+  <line x1="726" y1="368" x2="764" y2="368" stroke="#00703c" stroke-width="2" marker-end="url(#arr-g)"/>
+  <text x="745" y="358" text-anchor="middle" fill="#005a30" font-family="ui-monospace,Consolas,monospace" font-size="8.8" font-weight="700">0-PII</text>
+</svg>

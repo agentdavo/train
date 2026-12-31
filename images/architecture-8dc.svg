@@ -1,0 +1,233 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 700" width="1120" height="700">
+  <defs>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d70b8"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#00703c"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b55200"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4c2c92"/>
+    </marker>
+  </defs>
+
+  <!-- Pure White GOV.UK Canvas -->
+  <rect width="1120" height="700" fill="#ffffff" stroke="#b1b4b6" stroke-width="1.5"/>
+
+  <!-- GOV.UK Black Masthead + Blue Rule -->
+  <rect x="0" y="0" width="1120" height="52" fill="#0b0c0c"/>
+  <rect x="0" y="52" width="1120" height="6" fill="#1d70b8"/>
+  <!-- British Rail double-arrow mark -->
+  <g stroke="#ffffff" stroke-width="2.2" fill="none" stroke-linecap="square" transform="translate(24,16)">
+    <line x1="0" y1="6" x2="26" y2="6"/>
+    <line x1="0" y1="14" x2="26" y2="14"/>
+    <polyline points="8,1 18,6 8,14 18,19"/>
+  </g>
+  <text x="64" y="32" fill="#ffffff" font-family="system-ui,-apple-system,Segoe UI,Arial,sans-serif" font-size="17" font-weight="700">UK National Rail Platform v2.2 — 8-UK-DC Architecture &amp; 16-File STB DAG</text>
+  <text x="1096" y="32" text-anchor="end" fill="#d2e2f1" font-family="ui-monospace,Consolas,monospace" font-size="11.5" font-weight="700">16 Core C11 Files · 2,595 GB Stns · ~1 MiB Prod ELF</text>
+
+  <!-- TOP: Ingress Clients -->
+  <g font-family="system-ui,-apple-system,Segoe UI,Arial,sans-serif">
+    <rect x="24" y="72" width="1072" height="72" fill="#f3f2f1" stroke="#b1b4b6" stroke-width="1.2"/>
+    <rect x="24" y="72" width="1072" height="4" fill="#1d70b8"/>
+    <text x="40" y="94" fill="#505a5f" font-family="ui-monospace,Consolas,monospace" font-size="10.8" font-weight="700">INGRESS CLIENTS (1B TX/DAY · 10M STAMPEDE IN 0.25s · 113 PATHS / 119 OPENAPI 3.1 OPS · GBR FTS 120045-2026)</text>
+
+    <rect x="40" y="104" width="198" height="30" fill="#ffffff" stroke="#1d70b8" stroke-width="1.4"/>
+    <text x="139" y="123" text-anchor="middle" fill="#0b0c0c" font-size="11.5" font-weight="700">GOV.UK Web SSR &amp; Mobile</text>
+
+    <rect x="250" y="104" width="214" height="30" fill="#ffffff" stroke="#00703c" stroke-width="1.4"/>
+    <text x="357" y="123" text-anchor="middle" fill="#0b0c0c" font-size="11.5" font-weight="700">Station Gates &amp; Rural GPS (P0)</text>
+
+    <rect x="476" y="104" width="212" height="30" fill="#ffffff" stroke="#1d70b8" stroke-width="1.4"/>
+    <text x="582" y="123" text-anchor="middle" fill="#0b0c0c" font-size="11.5" font-weight="700">Apple .pkpass / Google Wallet</text>
+
+    <rect x="700" y="104" width="180" height="30" fill="#ffffff" stroke="#4c2c92" stroke-width="1.4"/>
+    <text x="790" y="123" text-anchor="middle" fill="#0b0c0c" font-size="11.5" font-weight="700">24 TOCs + 4 Owners (2FA)</text>
+
+    <rect x="892" y="104" width="188" height="30" fill="#cce2d8" stroke="#00703c" stroke-width="1.4"/>
+    <text x="986" y="123" text-anchor="middle" fill="#005a30" font-size="11.5" font-weight="700">UK Parliament / DfT (3FA)</text>
+  </g>
+
+  <!-- Arrows Ingress -> Edge -->
+  <line x1="250" y1="144" x2="250" y2="172" stroke="#1d70b8" stroke-width="2" marker-end="url(#arr-blue)"/>
+  <line x1="560" y1="144" x2="560" y2="172" stroke="#00703c" stroke-width="2" marker-end="url(#arr-green)"/>
+  <line x1="880" y1="144" x2="880" y2="172" stroke="#4c2c92" stroke-width="2" marker-end="url(#arr-purple)"/>
+
+  <!-- TIER 1: NGINX Singleflight + 2 Edge Gateways -->
+  <rect x="24" y="176" width="676" height="110" fill="#ffffff" stroke="#1d70b8" stroke-width="1.5"/>
+  <rect x="24" y="176" width="676" height="4" fill="#1d70b8"/>
+  <text x="40" y="198" fill="#1d70b8" font-family="ui-monospace,Consolas,monospace" font-size="11.5" font-weight="700">TIER 1 — EDGE GATEWAYS (--role=edge · epoll / SO_REUSEPORT · Zero-Malloc Arena)</text>
+
+  <rect x="40" y="210" width="204" height="62" fill="#f3f2f1" stroke="#b1b4b6" stroke-width="1"/>
+  <text x="142" y="230" text-anchor="middle" fill="#0b0c0c" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="12" font-weight="700">NGINX Singleflight Tier</text>
+  <text x="142" y="247" text-anchor="middle" fill="#505a5f" font-family="ui-monospace,Consolas,monospace" font-size="10">proxy_cache_lock on (JSON)</text>
+  <text x="142" y="262" text-anchor="middle" fill="#1d70b8" font-family="ui-monospace,Consolas,monospace" font-size="10" font-weight="700">Collapses 250k bursts -&gt; 1</text>
+
+  <rect x="260" y="210" width="204" height="62" fill="#f3f2f1" stroke="#1d70b8" stroke-width="1.2"/>
+  <text x="362" y="230" text-anchor="middle" fill="#0b0c0c" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="12" font-weight="700">DC1 LON-E · Edge #1</text>
+  <text x="362" y="247" text-anchor="middle" fill="#505a5f" font-family="ui-monospace,Consolas,monospace" font-size="10">HTTP Parse: 322 ns · CoDel</text>
+  <text x="362" y="262" text-anchor="middle" fill="#00703c" font-family="ui-monospace,Consolas,monospace" font-size="10" font-weight="700">Live RAM: 8.42 MB / 4 GB</text>
+
+  <rect x="480" y="210" width="204" height="62" fill="#f3f2f1" stroke="#1d70b8" stroke-width="1.2"/>
+  <text x="582" y="230" text-anchor="middle" fill="#0b0c0c" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="12" font-weight="700">DC2 LON-W · Edge #2</text>
+  <text x="582" y="247" text-anchor="middle" fill="#505a5f" font-family="ui-monospace,Consolas,monospace" font-size="10">500ms SWIM · Strict CSP</text>
+  <text x="582" y="262" text-anchor="middle" fill="#00703c" font-family="ui-monospace,Consolas,monospace" font-size="10" font-weight="700">Live RAM: 8.19 MB / 4 GB</text>
+
+  <!-- mTLS 1.3 Mesh Banner -->
+  <rect x="24" y="302" width="676" height="34" fill="#d2e2f1" stroke="#1d70b8" stroke-width="1.2" stroke-dasharray="5 3"/>
+  <text x="362" y="323" text-anchor="middle" fill="#144e81" font-family="ui-monospace,Consolas,monospace" font-size="11" font-weight="700">POOLED OPENSSL 3.x mTLS 1.3 BINARY RPC MESH · SPIFFE X.509 · BKG1 AUTH ENVELOPE · 0-RTT BLOCKED ON WRITES</text>
+
+  <line x1="210" y1="286" x2="210" y2="302" stroke="#1d70b8" stroke-width="2"/>
+  <line x1="520" y1="286" x2="520" y2="302" stroke="#1d70b8" stroke-width="2"/>
+  <line x1="210" y1="336" x2="210" y2="360" stroke="#00703c" stroke-width="2" marker-end="url(#arr-green)"/>
+  <line x1="540" y1="336" x2="540" y2="360" stroke="#b55200" stroke-width="2" marker-end="url(#arr-amber)"/>
+
+  <!-- TIER 2 LEFT: 4 OLTP Shards -->
+  <rect x="24" y="364" width="424" height="156" fill="#ffffff" stroke="#00703c" stroke-width="1.5"/>
+  <rect x="24" y="364" width="424" height="4" fill="#00703c"/>
+  <text x="40" y="386" fill="#005a30" font-family="ui-monospace,Consolas,monospace" font-size="11.5" font-weight="700">TIER 2A — 4 UK OLTP SHARDS (--role=shard)</text>
+
+  <rect x="40" y="398" width="190" height="50" fill="#f3f2f1" stroke="#00703c" stroke-width="1"/>
+  <text x="135" y="417" text-anchor="middle" fill="#0b0c0c" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="11.5" font-weight="700">DC3 MAN (node-101)</text>
+  <text x="135" y="434" text-anchor="middle" fill="#005a30" font-family="ui-monospace,Consolas,monospace" font-size="10">7.08 MB · Seat+Cycle Bits</text>
+
+  <rect x="242" y="398" width="190" height="50" fill="#f3f2f1" stroke="#00703c" stroke-width="1"/>
+  <text x="337" y="417" text-anchor="middle" fill="#0b0c0c" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="11.5" font-weight="700">DC4 BHX (node-102)</text>
+  <text x="337" y="434" text-anchor="middle" fill="#005a30" font-family="ui-monospace,Consolas,monospace" font-size="10">6.49 MB · Bloom+RCU Gate</text>
+
+  <rect x="40" y="458" width="190" height="50" fill="#f3f2f1" stroke="#00703c" stroke-width="1"/>
+  <text x="135" y="477" text-anchor="middle" fill="#0b0c0c" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="11.5" font-weight="700">DC5 BRS (node-103)</text>
+  <text x="135" y="494" text-anchor="middle" fill="#005a30" font-family="ui-monospace,Consolas,monospace" font-size="10">6.67 MB · 27-Tbl WAL/PG17</text>
+
+  <rect x="242" y="458" width="190" height="50" fill="#f3f2f1" stroke="#00703c" stroke-width="1"/>
+  <text x="337" y="477" text-anchor="middle" fill="#0b0c0c" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="11.5" font-weight="700">DC6 EDB (node-104)</text>
+  <text x="337" y="494" text-anchor="middle" fill="#005a30" font-family="ui-monospace,Consolas,monospace" font-size="10">6.96 MB · Rural GPS + GDPR</text>
+
+  <!-- TIER 2 RIGHT: 2 Isolated PCI CDE Vaults -->
+  <rect x="464" y="364" width="236" height="156" fill="#ffffff" stroke="#b55200" stroke-width="1.5"/>
+  <rect x="464" y="364" width="236" height="4" fill="#f47738"/>
+  <text x="480" y="386" fill="#943f00" font-family="ui-monospace,Consolas,monospace" font-size="11.5" font-weight="700">TIER 2B — PCI CDE (--role=payment)</text>
+
+  <rect x="480" y="398" width="204" height="50" fill="#fff7bf" stroke="#b55200" stroke-width="1"/>
+  <text x="582" y="417" text-anchor="middle" fill="#0b0c0c" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="11.5" font-weight="700">DC7 LDS · CDE (node-201)</text>
+  <text x="582" y="434" text-anchor="middle" fill="#594d00" font-family="ui-monospace,Consolas,monospace" font-size="10">7.10 MB · 824-LOC Vault</text>
+
+  <rect x="480" y="458" width="204" height="50" fill="#fff7bf" stroke="#b55200" stroke-width="1"/>
+  <text x="582" y="477" text-anchor="middle" fill="#0b0c0c" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="11.5" font-weight="700">DC8 NCL · CDE (node-202)</text>
+  <text x="582" y="494" text-anchor="middle" fill="#594d00" font-family="ui-monospace,Consolas,monospace" font-size="10">7.03 MB · 4-PSP + BPS Audit</text>
+
+  <!-- TIER 3: Persistence, Clearing & Payment Rail -->
+  <rect x="24" y="536" width="676" height="140" fill="#f3f2f1" stroke="#b1b4b6" stroke-width="1.2"/>
+  <text x="40" y="558" fill="#0b0c0c" font-family="ui-monospace,Consolas,monospace" font-size="11.5" font-weight="700">TIER 3 — PERSISTENCE, CLEARING &amp; ACTIVE-ACTIVE PAYMENT RAIL</text>
+
+  <rect x="40" y="570" width="204" height="90" fill="#ffffff" stroke="#b1b4b6" stroke-width="1"/>
+  <text x="142" y="590" text-anchor="middle" fill="#0b0c0c" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="12" font-weight="700">27-Table SQLite3 WAL</text>
+  <text x="142" y="608" text-anchor="middle" fill="#505a5f" font-family="ui-monospace,Consolas,monospace" font-size="10">+ Pure-C11 Zero-libpq</text>
+  <text x="142" y="624" text-anchor="middle" fill="#505a5f" font-family="ui-monospace,Consolas,monospace" font-size="10">PG 17 v3.0 SCRAM-SHA-256</text>
+  <text x="142" y="642" text-anchor="middle" fill="#00703c" font-family="ui-monospace,Consolas,monospace" font-size="10" font-weight="700">PRAGMA secure_delete=ON</text>
+
+  <rect x="260" y="570" width="204" height="90" fill="#ffffff" stroke="#b1b4b6" stroke-width="1"/>
+  <text x="362" y="590" text-anchor="middle" fill="#0b0c0c" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="12" font-weight="700">4-PSP Acquiring-BPS Rail</text>
+  <text x="362" y="608" text-anchor="middle" fill="#505a5f" font-family="ui-monospace,Consolas,monospace" font-size="10">Worldpay (38) · Adyen (40)</text>
+  <text x="362" y="624" text-anchor="middle" fill="#505a5f" font-family="ui-monospace,Consolas,monospace" font-size="10">CKO (42) · Stripe (50 bps)</text>
+  <text x="362" y="642" text-anchor="middle" fill="#1d70b8" font-family="ui-monospace,Consolas,monospace" font-size="10" font-weight="700">80 ns route · £3.6M/yr spread</text>
+
+  <rect x="480" y="570" width="204" height="90" fill="#ffffff" stroke="#b1b4b6" stroke-width="1"/>
+  <text x="582" y="590" text-anchor="middle" fill="#0b0c0c" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="12" font-weight="700">Double-Entry + Outbox</text>
+  <text x="582" y="608" text-anchor="middle" fill="#505a5f" font-family="ui-monospace,Consolas,monospace" font-size="10">SUM(Dr) == SUM(Cr)</text>
+  <text x="582" y="624" text-anchor="middle" fill="#505a5f" font-family="ui-monospace,Consolas,monospace" font-size="10">SUM(Attr) == Gross Fare</text>
+  <text x="582" y="642" text-anchor="middle" fill="#00703c" font-family="ui-monospace,Consolas,monospace" font-size="10" font-weight="700">CloudEvents + LENNON SDCI+</text>
+
+  <!-- RIGHT PANEL: Strict Acyclic 16-File STB DAG -->
+  <rect x="720" y="176" width="376" height="500" fill="#f3f2f1" stroke="#0b0c0c" stroke-width="1.4"/>
+  <rect x="720" y="176" width="376" height="4" fill="#0b0c0c"/>
+  <text x="738" y="198" fill="#0b0c0c" font-family="ui-monospace,Consolas,monospace" font-size="11.5" font-weight="700">v2 STRICT ACYCLIC 16-FILE STB DAG</text>
+  <text x="738" y="213" fill="#505a5f" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="10.5">Security-isolated trust boundaries · -DRAIL_NO_TESTS strips tests</text>
+
+  <g font-family="ui-monospace,Consolas,monospace" font-size="10">
+    <!-- App + Dev -->
+    <rect x="736" y="224" width="166" height="34" fill="#ffffff" stroke="#0b0c0c" stroke-width="1.2"/>
+    <text x="744" y="238" fill="#0b0c0c" font-weight="700">App · rail_main.c</text>
+    <text x="744" y="251" fill="#505a5f" font-size="9">1,349 LOC · CLI/SWIM</text>
+
+    <rect x="910" y="224" width="170" height="34" fill="#ffffff" stroke="#4c2c92" stroke-width="1.2" stroke-dasharray="4 2"/>
+    <text x="918" y="238" fill="#4c2c92" font-weight="700">Dev · test_bench.h</text>
+    <text x="918" y="251" fill="#505a5f" font-size="9">7,028 LOC · 513 tests</text>
+
+    <!-- L5d + L5c -->
+    <rect x="736" y="266" width="166" height="34" fill="#ffffff" stroke="#1d70b8" stroke-width="1.2"/>
+    <text x="744" y="280" fill="#1d70b8" font-weight="700">L5d · rail_api.h</text>
+    <text x="744" y="293" fill="#505a5f" font-size="9">12,233 LOC · 119 OpenAPI</text>
+
+    <rect x="910" y="266" width="170" height="34" fill="#ffffff" stroke="#1d70b8" stroke-width="1.2"/>
+    <text x="918" y="280" fill="#1d70b8" font-weight="700">L5c · rail_ui_ssr.h</text>
+    <text x="918" y="293" fill="#505a5f" font-size="9">2,253 LOC · GOV.UK SSR</text>
+
+    <!-- L5a + L5b -->
+    <rect x="736" y="308" width="166" height="34" fill="#ffffff" stroke="#1d70b8" stroke-width="1.2"/>
+    <text x="744" y="322" fill="#144e81" font-weight="700">L5a · rail_http.h</text>
+    <text x="744" y="335" fill="#505a5f" font-size="9">1,902 LOC · RFC 9112/CSP</text>
+
+    <rect x="910" y="308" width="170" height="34" fill="#ffffff" stroke="#1d70b8" stroke-width="1.2"/>
+    <text x="918" y="322" fill="#144e81" font-weight="700">L5b · rail_wallet.h</text>
+    <text x="918" y="335" fill="#505a5f" font-size="9">533 LOC · .pkpass (zlib)</text>
+
+    <!-- L4a + L4b -->
+    <rect x="736" y="352" width="110" height="38" fill="#fff7bf" stroke="#b55200" stroke-width="1.2"/>
+    <text x="743" y="367" fill="#594d00" font-weight="700">L4a · pci_vault</text>
+    <text x="743" y="381" fill="#594d00" font-size="8.8">824 LOC · CDE</text>
+
+    <rect x="852" y="352" width="112" height="38" fill="#ffffff" stroke="#b55200" stroke-width="1.2"/>
+    <text x="859" y="367" fill="#943f00" font-weight="700">L4b · payments</text>
+    <text x="859" y="381" fill="#505a5f" font-size="8.8">3,712 LOC · 4-PSP</text>
+
+    <rect x="970" y="352" width="110" height="38" fill="#cce2d8" stroke="#00703c" stroke-width="1.2"/>
+    <text x="977" y="367" fill="#005a30" font-weight="700">L4b · contactl.</text>
+    <text x="977" y="381" fill="#005a30" font-size="8.8">6,263 · 2,595 Stn</text>
+
+    <!-- L3a + L3b + L3c -->
+    <rect x="736" y="400" width="110" height="38" fill="#ffffff" stroke="#505a5f" stroke-width="1"/>
+    <text x="743" y="415" fill="#0b0c0c" font-weight="700">L3a · pgwire.h</text>
+    <text x="743" y="429" fill="#505a5f" font-size="8.8">1,517 · 0-libpq</text>
+
+    <rect x="852" y="400" width="112" height="38" fill="#ffffff" stroke="#505a5f" stroke-width="1"/>
+    <text x="859" y="415" fill="#0b0c0c" font-weight="700">L3b · sqlite.h</text>
+    <text x="859" y="429" fill="#505a5f" font-size="8.8">9,058 · 27 Tbls</text>
+
+    <rect x="970" y="400" width="110" height="38" fill="#ffffff" stroke="#505a5f" stroke-width="1"/>
+    <text x="977" y="415" fill="#0b0c0c" font-weight="700">L3c · rolling.h</text>
+    <text x="977" y="429" fill="#505a5f" font-size="8.8">3,291 · 64-Strp</text>
+
+    <!-- L2 -->
+    <rect x="736" y="448" width="166" height="36" fill="#ffffff" stroke="#4c2c92" stroke-width="1.2"/>
+    <text x="744" y="463" fill="#4c2c92" font-weight="700">L2 · rail_compliance.h</text>
+    <text x="744" y="476" fill="#505a5f" font-size="9">4,849 LOC · GDPR/3FA/SBOM</text>
+
+    <rect x="910" y="448" width="170" height="36" fill="#ffffff" stroke="#1d70b8" stroke-width="1.2"/>
+    <text x="918" y="463" fill="#1d70b8" font-weight="700">L2 · rail_mesh.h</text>
+    <text x="918" y="476" fill="#505a5f" font-size="9">5,209 LOC · mTLS 1.3/SWIM</text>
+
+    <!-- L1 -->
+    <rect x="736" y="492" width="344" height="36" fill="#cce2d8" stroke="#00703c" stroke-width="1.2"/>
+    <text x="744" y="507" fill="#005a30" font-weight="700">L1 · rail_uk_data.h</text>
+    <text x="1070" y="507" text-anchor="end" fill="#005a30" font-weight="700">7,881 LOC</text>
+    <text x="744" y="520" fill="#0b0c0c" font-size="9">2,595 GB Stns (OGL v3.0) · Rural CIBO · ORCATS · Split-DP</text>
+
+    <!-- L0 -->
+    <rect x="736" y="536" width="344" height="36" fill="#ffffff" stroke="#0b0c0c" stroke-width="1.2"/>
+    <text x="744" y="551" fill="#0b0c0c" font-weight="700">L0 · rail_core.h</text>
+    <text x="1070" y="551" text-anchor="end" fill="#505a5f" font-weight="700">3,924 LOC</text>
+    <text x="744" y="564" fill="#505a5f" font-size="9">Arenas · Checked i64 · OpenSSL 3 · rdtscp/cntvct · Flight Ring</text>
+
+    <!-- Summary Footer -->
+    <rect x="736" y="582" width="344" height="80" fill="#ffffff" stroke="#1d70b8" stroke-width="1.4"/>
+    <rect x="736" y="582" width="5" height="80" fill="#1d70b8"/>
+    <text x="910" y="601" text-anchor="middle" fill="#0b0c0c" font-size="11" font-weight="700">v2.2 Core (16 Auditable C11 Files · 71,815 LOC)</text>
+    <text x="910" y="618" text-anchor="middle" fill="#00703c" font-size="10.5" font-weight="700">Prod (-DRAIL_NO_TESTS): ~987 KiB ARM64 · 1,024 KiB x86_64</text>
+    <text x="910" y="635" text-anchor="middle" fill="#1d70b8" font-size="9.8">2,595 GB Stations · Bike-Only · Rural Be-Out · 10M Stampede</text>
+    <text x="910" y="651" text-anchor="middle" fill="#505a5f" font-size="9.2">513/513 Core · ASan+UBSan+TSan · 0 Warnings · 0 Races</text>
+  </g>
+</svg>

@@ -1,0 +1,18 @@
+# Build outputs
+rail
+rail.exe
+*.exe
+*.o
+*.obj
+*.pdb
+*.ilk
+*.out
+
+# Local SQLite WAL & ephemeral runtime files
+*.db
+*.db-wal
+*.db-shm
+*.log
+*.pem
+*.key
+*.crt

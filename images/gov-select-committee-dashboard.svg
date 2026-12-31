@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 690" width="1120" height="690">
+  <!-- Pure White GOV.UK / UK Parliament Canvas -->
+  <rect width="1120" height="690" fill="#ffffff" stroke="#b1b4b6" stroke-width="1.5"/>
+
+  <!-- UK Parliament Masthead + Emerald Green Rule (Matches /gov Portal) -->
+  <rect x="0" y="0" width="1120" height="54" fill="#0b0c0c"/>
+  <rect x="0" y="54" width="1120" height="6" fill="#00703c"/>
+  <g stroke="#ffffff" stroke-width="2.2" fill="none" stroke-linecap="square" transform="translate(24,17)">
+    <line x1="0" y1="6" x2="26" y2="6"/>
+    <line x1="0" y1="14" x2="26" y2="14"/>
+    <polyline points="8,1 18,6 8,14 18,19"/>
+  </g>
+  <text x="64" y="32" fill="#ffffff" font-family="system-ui,-apple-system,Segoe UI,Arial,sans-serif" font-size="16.5" font-weight="700">UK Parliament Transport Select Committee · DfT · ORR National Rail Oversight (/gov)</text>
+  <rect x="932" y="12" width="166" height="30" fill="#00703c"/>
+  <text x="1015" y="31" text-anchor="middle" fill="#ffffff" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="12" font-weight="700">Download Hansard CSV</text>
+
+  <!-- Phase Banner (Matches /gov Portal) -->
+  <rect x="24" y="70" width="1072" height="28" fill="#ffffff"/>
+  <line x1="24" y1="98" x2="1096" y2="98" stroke="#b1b4b6" stroke-width="1"/>
+  <rect x="24" y="72" width="108" height="20" fill="#1d70b8"/>
+  <text x="78" y="86" text-anchor="middle" fill="#ffffff" font-family="ui-monospace,Consolas,monospace" font-size="10.5" font-weight="700">3FA READ-ONLY</text>
+  <text x="144" y="86" fill="#0b0c0c" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="11.5">PBKDF2 + TOTP + 60s HW Key · Real Data: ORR FY 2025–26 + Live C11 Engine (16 Core Files) · Passenger Identities Structurally Hidden</text>
+
+  <!-- Row 1: 4 Real Published ORR FY 2025-26 & C11 Unit-Economics KPI Cards -->
+  <g font-family="system-ui,-apple-system,Segoe UI,Arial,sans-serif">
+    <rect x="24" y="110" width="258" height="90" fill="#f3f2f1" stroke="#b1b4b6" stroke-width="1"/>
+    <rect x="24" y="110" width="258" height="4" fill="#00703c"/>
+    <text x="38" y="131" fill="#505a5f" font-family="ui-monospace,Consolas,monospace" font-size="10" font-weight="700">ORR GB REVENUE &amp; YIELD (FY25/26)</text>
+    <text x="38" y="164" fill="#0b0c0c" font-family="ui-monospace,Consolas,monospace" font-size="22" font-weight="700">£12.4B · 18.3p/km</text>
+    <text x="38" y="186" fill="#505a5f" font-family="ui-monospace,Consolas,monospace" font-size="10.2">1.83B journeys · 29.5p/mi · £0 GBR fee</text>
+
+    <rect x="295" y="110" width="258" height="90" fill="#f3f2f1" stroke="#b1b4b6" stroke-width="1"/>
+    <rect x="295" y="110" width="258" height="4" fill="#00703c"/>
+    <text x="309" y="131" fill="#505a5f" font-family="ui-monospace,Consolas,monospace" font-size="10" font-weight="700">ORR PUNCTUALITY &amp; CANCELLATIONS</text>
+    <text x="309" y="164" fill="#00703c" font-family="ui-monospace,Consolas,monospace" font-size="22" font-weight="700">84.3% T-3</text>
+    <text x="309" y="186" fill="#505a5f" font-family="ui-monospace,Consolas,monospace" font-size="10.2">On-Time 66.5% · Cancelled 3.5% (ORR)</text>
+
+    <rect x="566" y="110" width="258" height="90" fill="#f3f2f1" stroke="#b1b4b6" stroke-width="1"/>
+    <rect x="566" y="110" width="258" height="4" fill="#1d70b8"/>
+    <text x="580" y="131" fill="#505a5f" font-family="ui-monospace,Consolas,monospace" font-size="10" font-weight="700">4-PSP ACQUIRING SPREAD (C11)</text>
+    <text x="580" y="164" fill="#1d70b8" font-family="ui-monospace,Consolas,monospace" font-size="22" font-weight="700">38–50 bps</text>
+    <text x="580" y="186" fill="#505a5f" font-family="ui-monospace,Consolas,monospace" font-size="10.2">12 bps spread = £3.6M/yr @ £3B vol</text>
+
+    <rect x="838" y="110" width="258" height="90" fill="#f3f2f1" stroke="#b1b4b6" stroke-width="1"/>
+    <rect x="838" y="110" width="258" height="4" fill="#00703c"/>
+    <text x="852" y="131" fill="#505a5f" font-family="ui-monospace,Consolas,monospace" font-size="10" font-weight="700">ORR ELECTRIFICATION &amp; DEFRA CO2</text>
+    <text x="852" y="164" fill="#0b0c0c" font-family="ui-monospace,Consolas,monospace" font-size="22" font-weight="700">39.0% Route</text>
+    <text x="852" y="186" fill="#505a5f" font-family="ui-monospace,Consolas,monospace" font-size="10.2">3,853/9,785 mi · -89kg CO2 (KGX-EDB)</text>
+  </g>
+
+  <!-- Row 2 Left: Exact C11 Attribution Split -->
+  <rect x="24" y="214" width="494" height="240" fill="#ffffff" stroke="#b1b4b6" stroke-width="1.2"/>
+  <text x="40" y="238" fill="#0b0c0c" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="13.5" font-weight="700">Exact C11 Attribution Split — 6-Corridor Basket (£572.70, 0p Drift)</text>
+  <text x="40" y="256" fill="#505a5f" font-family="ui-monospace,Consolas,monospace" font-size="10.2">Computed directly by rail_uk_split_attributions() · Worldpay 38bps+2p</text>
+
+  <!-- Stacked GOV.UK proportional bar -->
+  <rect x="40"  y="272" width="383" height="22" fill="#1d70b8"/>
+  <rect x="425" y="272" width="40"  height="22" fill="#00703c"/>
+  <rect x="467" y="272" width="20"  height="22" fill="#f47738"/>
+  <rect x="488" y="272" width="4"   height="22" fill="#4c2c92"/>
+  <rect x="493" y="272" width="6"   height="22" fill="#505a5f"/>
+
+  <g font-family="ui-monospace,Consolas,monospace" font-size="11.2">
+    <rect x="40" y="312" width="12" height="12" fill="#1d70b8"/>
+    <text x="60" y="322" fill="#0b0c0c">Train Operating Companies (ORCATS / TOC)</text>
+    <text x="498" y="322" text-anchor="end" fill="#1d70b8" font-weight="700">84.0%</text>
+
+    <rect x="40" y="338" width="12" height="12" fill="#00703c"/>
+    <text x="60" y="348" fill="#0b0c0c">Network Rail (CP7 VUC + Open-Access ICC)</text>
+    <text x="498" y="348" text-anchor="end" fill="#00703c" font-weight="700">8.8%</text>
+
+    <rect x="40" y="364" width="12" height="12" fill="#f47738"/>
+    <text x="60" y="374" fill="#0b0c0c">HS1 (H1) · Heathrow Rail (HXI) · Eurotunnel (ET)</text>
+    <text x="498" y="374" text-anchor="end" fill="#943f00" font-weight="700">4.7%</text>
+
+    <rect x="40" y="390" width="12" height="12" fill="#4c2c92"/>
+    <text x="60" y="400" fill="#0b0c0c">Station Facility Owners (SFO) + TfL Cross-London</text>
+    <text x="498" y="400" text-anchor="end" fill="#4c2c92" font-weight="700">1.0%</text>
+
+    <rect x="40" y="416" width="12" height="12" fill="#505a5f"/>
+    <text x="60" y="426" fill="#0b0c0c">Retail Comm (0% GBR Direct / 5% TPR) + PSP IC++</text>
+    <text x="498" y="426" text-anchor="end" fill="#505a5f" font-weight="700">1.5%</text>
+  </g>
+
+  <!-- Row 2 Right: Real Computed Corridor Economics Table -->
+  <rect x="532" y="214" width="564" height="240" fill="#ffffff" stroke="#b1b4b6" stroke-width="1.2"/>
+  <text x="548" y="238" fill="#0b0c0c" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="13.5" font-weight="700">Real C11 Corridor Economics (rail_uk_data.h · k-Anonymity Enforced)</text>
+  <text x="548" y="256" fill="#505a5f" font-family="ui-monospace,Consolas,monospace" font-size="10.2">Off-Peak £ · Exact p/mi · Split-DP Saving · DEFRA CO2 Saved vs Car</text>
+
+  <g font-family="ui-monospace,Consolas,monospace" font-size="10.8">
+    <rect x="546" y="268" width="534" height="24" fill="#f3f2f1"/>
+    <line x1="546" y1="292" x2="1080" y2="292" stroke="#0b0c0c" stroke-width="1.5"/>
+    <text x="554" y="284" fill="#0b0c0c" font-weight="700">ROUTE (MI)</text>
+    <text x="648" y="284" fill="#0b0c0c" font-weight="700">TOC</text>
+    <text x="694" y="284" fill="#0b0c0c" font-weight="700">OFF-PK</text>
+    <text x="762" y="284" fill="#0b0c0c" font-weight="700">P/MI</text>
+    <text x="826" y="284" fill="#0b0c0c" font-weight="700">SPLIT SAVE</text>
+    <text x="928" y="284" fill="#0b0c0c" font-weight="700">CO2 / PRIVACY</text>
+
+    <text x="554" y="311" fill="#0b0c0c" font-weight="700">KGX-EDB 393</text>
+    <text x="648" y="311" fill="#505a5f">GR</text>
+    <text x="694" y="311" fill="#0b0c0c">£108.50</text>
+    <text x="762" y="311" fill="#1d70b8" font-weight="700">27.6p</text>
+    <text x="826" y="311" fill="#00703c" font-weight="700">-£54.05</text>
+    <text x="928" y="311" fill="#005a30">-89kg · 25kV · k&gt;=10</text>
+
+    <line x1="546" y1="321" x2="1080" y2="321" stroke="#b1b4b6"/>
+    <text x="554" y="339" fill="#0b0c0c" font-weight="700">EUS-MAN 184</text>
+    <text x="648" y="339" fill="#505a5f">VT</text>
+    <text x="694" y="339" fill="#0b0c0c">£79.80</text>
+    <text x="762" y="339" fill="#1d70b8" font-weight="700">43.3p</text>
+    <text x="826" y="339" fill="#00703c" font-weight="700">-£51.50</text>
+    <text x="928" y="339" fill="#005a30">-42kg · 25kV · k&gt;=10</text>
+
+    <line x1="546" y1="349" x2="1080" y2="349" stroke="#b1b4b6"/>
+    <text x="554" y="367" fill="#0b0c0c" font-weight="700">PAD-BRI 118</text>
+    <text x="648" y="367" fill="#505a5f">GW</text>
+    <text x="694" y="367" fill="#0b0c0c">£63.60</text>
+    <text x="762" y="367" fill="#1d70b8" font-weight="700">53.8p</text>
+    <text x="826" y="367" fill="#00703c" font-weight="700">-£35.50</text>
+    <text x="928" y="367" fill="#005a30">-26kg · 25kV · k&gt;=10</text>
+
+    <line x1="546" y1="377" x2="1080" y2="377" stroke="#b1b4b6"/>
+    <text x="554" y="395" fill="#0b0c0c" font-weight="700">PAD-PNZ 305</text>
+    <text x="648" y="395" fill="#505a5f">GW</text>
+    <text x="694" y="395" fill="#0b0c0c">£118.00</text>
+    <text x="762" y="395" fill="#1d70b8" font-weight="700">38.6p</text>
+    <text x="826" y="395" fill="#00703c" font-weight="700">-£59.00</text>
+    <text x="928" y="395" fill="#505a5f">-59kg · BIO · k&gt;=10</text>
+
+    <line x1="546" y1="405" x2="1080" y2="405" stroke="#b1b4b6"/>
+    <rect x="546" y="411" width="534" height="30" fill="#f6d7d2" stroke="#d4351c" stroke-width="1"/>
+    <text x="554" y="430" fill="#942514" font-weight="700">LOW-VOL OD</text>
+    <text x="648" y="430" fill="#942514">AW</text>
+    <text x="694" y="430" fill="#942514">[SUPP]</text>
+    <text x="762" y="430" fill="#942514">—</text>
+    <text x="826" y="430" fill="#942514">—</text>
+    <text x="928" y="430" fill="#942514" font-weight="700">k&lt;10 (gross=0, hidden)</text>
+  </g>
+
+  <!-- Row 3: Governance Scorecard & Hard Parliamentary Firewalls -->
+  <rect x="24" y="470" width="528" height="202" fill="#f3f2f1" stroke="#b1b4b6" stroke-width="1.2"/>
+  <rect x="24" y="470" width="5" height="202" fill="#1d70b8"/>
+  <text x="44" y="496" fill="#0b0c0c" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="14" font-weight="700">Measured v2.2 Platform Telemetry &amp; GBR FTS 120045-2026</text>
+  <g font-family="ui-monospace,Consolas,monospace" font-size="11">
+    <text x="44" y="524" fill="#505a5f">Authority &amp; 14-TOC Staged Cutover</text>
+    <text x="536" y="524" text-anchor="end" fill="#00703c" font-weight="700">DFTO -&gt; GBR (0xFE7F · w/ Revert)</text>
+
+    <text x="44" y="550" fill="#505a5f">Open Retail Fare Parity (CMA/ORR)</text>
+    <text x="536" y="550" text-anchor="end" fill="#00703c" font-weight="700">GBR_DIRECT == TPR (100% Exact)</text>
+
+    <text x="44" y="576" fill="#505a5f">50% Quality · Gate &amp; Memory</text>
+    <text x="536" y="576" text-anchor="end" fill="#1d70b8" font-weight="700">Gate 537 ns · hot_path_mallocs = 0</text>
+
+    <text x="44" y="602" fill="#505a5f">30% Price · v2.2 Prod Footprint</text>
+    <text x="536" y="602" text-anchor="end" fill="#0b0c0c" font-weight="700">~1 MiB ELF · 57.94 MB (8 DCs)</text>
+
+    <text x="44" y="628" fill="#505a5f">20% Social Value · Inclusivity</text>
+    <text x="536" y="628" text-anchor="end" fill="#00703c" font-weight="700">WCAG 2.2 AA · Rural GPS · JCP 50%</text>
+
+    <text x="44" y="654" fill="#505a5f">Safety &amp; Ledger Conservation</text>
+    <text x="536" y="654" text-anchor="end" fill="#00703c" font-weight="700">RSSB Exit Denials: 0 · SUM(Dr)==SUM(Cr)</text>
+  </g>
+
+  <rect x="568" y="470" width="528" height="202" fill="#ffffff" stroke="#d4351c" stroke-width="1.5"/>
+  <rect x="568" y="470" width="5" height="202" fill="#d4351c"/>
+  <text x="588" y="496" fill="#942514" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="14" font-weight="700">What Even Parliament CANNOT Do (Enforced in C11)</text>
+  <g font-family="ui-monospace,Consolas,monospace" font-size="11.2">
+    <text x="588" y="526" fill="#0b0c0c">✕ View Citizen PII / Travel History</text>
+    <text x="1080" y="526" text-anchor="end" fill="#d4351c" font-weight="700">403 PRIVACY_FIREWALL</text>
+
+    <text x="588" y="554" fill="#0b0c0c">✕ View Art. 9 Disabled Cohorts (&lt;25)</text>
+    <text x="1080" y="554" text-anchor="end" fill="#d4351c" font-weight="700">SUPPRESSED (-1)</text>
+
+    <text x="588" y="582" fill="#0b0c0c">✕ Mutate Trains, Delays or Clearing</text>
+    <text x="1080" y="582" text-anchor="end" fill="#d4351c" font-weight="700">403 READ_ONLY_OVERSIGHT</text>
+
+    <text x="588" y="610" fill="#0b0c0c">✕ Reuse 2FA Cookie or Replay 3FA</text>
+    <text x="1080" y="610" text-anchor="end" fill="#d4351c" font-weight="700">401 HKDF DOMAIN ISOLATED</text>
+
+    <text x="588" y="638" fill="#0b0c0c">✕ Query Without Audit Trail</text>
+    <text x="1080" y="638" text-anchor="end" fill="#1d70b8" font-weight="700">SHA-256 HASH-CHAINED</text>
+
+    <text x="588" y="661" fill="#505a5f" font-size="9.8">Sources: ORR GB Rail Stats FY24/25–25/26, rail_uk_data.h, rail_payments.h &amp; v2.2 CI Bench</text>
+  </g>
+</svg>

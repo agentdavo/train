@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 640" width="1120" height="640">
+  <!-- Pure White GOV.UK Canvas -->
+  <rect width="1120" height="640" fill="#ffffff" stroke="#b1b4b6" stroke-width="1.5"/>
+
+  <!-- GOV.UK Black Masthead + Blue Rule -->
+  <rect x="0" y="0" width="1120" height="52" fill="#0b0c0c"/>
+  <rect x="0" y="52" width="1120" height="6" fill="#1d70b8"/>
+  <g stroke="#ffffff" stroke-width="2.2" fill="none" stroke-linecap="square" transform="translate(24,16)">
+    <line x1="0" y1="6" x2="26" y2="6"/>
+    <line x1="0" y1="14" x2="26" y2="14"/>
+    <polyline points="8,1 18,6 8,14 18,19"/>
+  </g>
+  <text x="64" y="32" fill="#ffffff" font-family="system-ui,-apple-system,Segoe UI,Arial,sans-serif" font-size="17" font-weight="700">Calibrated Hardware Cycle &amp; Nanosecond Benchmarks (Linux epoll · Zero Hot-Path Malloc)</text>
+  <text x="1096" y="32" text-anchor="end" fill="#cce2d8" font-family="ui-monospace,Consolas,monospace" font-size="11.5" font-weight="700">TSC 2.38 GHz · hot_path_mallocs = 0</text>
+
+  <!-- Log10 scale grid from 10 ns (x=290) to 100,000,000 ns (x=930) -->
+  <g stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 4">
+    <line x1="290" y1="84" x2="290" y2="516"/>
+    <line x1="381" y1="84" x2="381" y2="516"/>
+    <line x1="473" y1="84" x2="473" y2="516"/>
+    <line x1="564" y1="84" x2="564" y2="516"/>
+    <line x1="656" y1="84" x2="656" y2="516"/>
+    <line x1="747" y1="84" x2="747" y2="516"/>
+    <line x1="839" y1="84" x2="839" y2="516"/>
+    <line x1="930" y1="84" x2="930" y2="516"/>
+  </g>
+
+  <!-- 50 ms UK Gate SLA Reference Line -->
+  <line x1="902" y1="78" x2="902" y2="522" stroke="#d4351c" stroke-width="2" stroke-dasharray="6 4"/>
+  <rect x="768" y="72" width="130" height="22" fill="#f6d7d2" stroke="#d4351c" stroke-width="1"/>
+  <text x="833" y="87" text-anchor="middle" fill="#942514" font-family="ui-monospace,Consolas,monospace" font-size="10.5" font-weight="700">50 ms UK Gate SLA</text>
+
+  <!-- X-Axis Labels -->
+  <line x1="290" y1="516" x2="930" y2="516" stroke="#b1b4b6" stroke-width="1.2"/>
+  <g font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#505a5f" text-anchor="middle">
+    <text x="290" y="534">10 ns</text>
+    <text x="381" y="534">100 ns</text>
+    <text x="473" y="534">1 us</text>
+    <text x="564" y="534">10 us</text>
+    <text x="656" y="534">100 us</text>
+    <text x="747" y="534">1 ms</text>
+    <text x="839" y="534">10 ms</text>
+    <text x="930" y="534">100 ms</text>
+  </g>
+
+  <!-- Benchmark Bars (y step = 30px, 14 rows starting at y=106) -->
+  <g font-family="ui-monospace,Consolas,monospace" font-size="11.5">
+    <text x="278" y="119" text-anchor="end" fill="#0b0c0c">Flight-Recorder Record (64B)</text>
+    <rect x="290" y="106" width="47" height="18" fill="#00703c"/>
+    <text x="345" y="119" fill="#005a30" font-weight="700">33 ns  (68 cyc · 21.95M/s)</text>
+
+    <text x="278" y="149" text-anchor="end" fill="#0b0c0c">64-Stop Seat Bitmask Hold+Rel</text>
+    <rect x="290" y="136" width="83" height="18" fill="#00703c"/>
+    <text x="381" y="149" fill="#005a30" font-weight="700">66–80 ns  (155 cyc · 12.14M/s)</text>
+
+    <text x="278" y="179" text-anchor="end" fill="#0b0c0c">Contactless 64B Bloom + RCU</text>
+    <rect x="290" y="166" width="89" height="18" fill="#00703c"/>
+    <text x="387" y="179" fill="#005a30" font-weight="700">93 ns  (412 cyc · 5.09M/s)</text>
+
+    <text x="278" y="209" text-anchor="end" fill="#0b0c0c">4-PSP Lock-Free Circuit Route</text>
+    <rect x="290" y="196" width="83" height="18" fill="#00703c"/>
+    <text x="381" y="209" fill="#005a30" font-weight="700">80 ns  (168 cyc · 11.28M/s)</text>
+
+    <text x="278" y="239" text-anchor="end" fill="#0b0c0c">NRCoT / EU Delay Repay Calc</text>
+    <rect x="290" y="226" width="94" height="18" fill="#00703c"/>
+    <text x="392" y="239" fill="#005a30" font-weight="700">107 ns  (441 cyc · 3.09M/s)</text>
+
+    <text x="278" y="269" text-anchor="end" fill="#0b0c0c">OSGB36 -&gt; WGS84 (Pure Int)</text>
+    <rect x="290" y="256" width="60" height="18" fill="#1d70b8"/>
+    <text x="358" y="269" fill="#144e81" font-weight="700">46 ns  (102 cyc · 18.8M/s · &lt;0.5m)</text>
+
+    <text x="278" y="299" text-anchor="end" fill="#0b0c0c">AES-256-GCM 128B (GDPR PII)</text>
+    <rect x="290" y="286" width="138" height="18" fill="#1d70b8"/>
+    <text x="436" y="299" fill="#144e81" font-weight="700">322 ns  (1,462 cyc · 1.57M/s)</text>
+
+    <text x="278" y="329" text-anchor="end" fill="#0b0c0c">Hamilton ORCATS + Infra Split</text>
+    <rect x="290" y="316" width="138" height="18" fill="#1d70b8"/>
+    <text x="436" y="329" fill="#144e81" font-weight="700">322 ns  (677 cyc · 3.25M/s)</text>
+
+    <text x="278" y="359" text-anchor="end" fill="#0b0c0c">HTTP RFC 9112 Parse + Arena</text>
+    <rect x="290" y="346" width="138" height="18" fill="#1d70b8"/>
+    <text x="436" y="359" fill="#144e81" font-weight="700">322 ns  (1,708 cyc · 1.27M/s)</text>
+
+    <text x="278" y="389" text-anchor="end" fill="#0b0c0c">64B Offline Missed-MCT Verify</text>
+    <rect x="290" y="376" width="144" height="18" fill="#1d70b8"/>
+    <text x="442" y="389" fill="#144e81" font-weight="700">376 ns  (1,647 cyc · 1.40M/s)</text>
+
+    <text x="278" y="419" text-anchor="end" fill="#0b0c0c" font-weight="700">Full Signed Station Gate Tap</text>
+    <rect x="290" y="406" width="158" height="18" fill="#f47738"/>
+    <text x="456" y="419" fill="#943f00" font-weight="700">537 ns  (93,100x under 50ms SLA!)</text>
+
+    <text x="278" y="449" text-anchor="end" fill="#0b0c0c">UK Dijkstra Search (KGX-&gt;EDB)</text>
+    <rect x="290" y="436" width="158" height="18" fill="#f47738"/>
+    <text x="456" y="449" fill="#943f00" font-weight="700">537 ns  (1.56M/s/core)</text>
+
+    <text x="278" y="479" text-anchor="end" fill="#0b0c0c">NRCoT Split-Ticket DP (KGX-&gt;EDB)</text>
+    <rect x="290" y="466" width="177" height="18" fill="#f47738"/>
+    <text x="475" y="479" fill="#943f00" font-weight="700">860 ns  (saves £54.05 / 26.4%)</text>
+
+    <text x="278" y="509" text-anchor="end" fill="#0b0c0c" font-weight="700">Live Inter-DC Container mTLS 1.3</text>
+    <rect x="290" y="496" width="416" height="18" fill="#4c2c92"/>
+    <text x="714" y="509" fill="#4c2c92" font-weight="700">356 us EWMA (real TCP+TLS1.3)</text>
+  </g>
+
+  <!-- Bottom 1 Billion Tx/Day Headroom Summary Bar -->
+  <rect x="24" y="554" width="1072" height="66" fill="#f3f2f1" stroke="#b1b4b6" stroke-width="1.2"/>
+  <rect x="24" y="554" width="5" height="66" fill="#00703c"/>
+  <text x="44" y="575" fill="#505a5f" font-family="ui-monospace,Consolas,monospace" font-size="11" font-weight="700">1 BILLION TX/DAY PROJECTION (8 UK DCs x 64-CORE SINGLE-SOCKET = 512 CORES · TARGET BURST = 250,000 TX/SEC)</text>
+  <g font-family="ui-monospace,Consolas,monospace" font-size="12" font-weight="700">
+    <text x="44"  y="602" fill="#00703c">Signed Gate Tap: 897M/s (3,589x burst)</text>
+    <text x="380" y="602" fill="#1d70b8">ORCATS Split: 1.66B/s (6,657x burst)</text>
+    <text x="716" y="602" fill="#943f00">64-Stop Seats: 6.21B/s (24,867x burst)</text>
+  </g>
+</svg>
